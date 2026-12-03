@@ -89,6 +89,8 @@ const tournaments = defineCollection({
       provider: z.literal('sportscorpion'),
       tournamentId: z.number().int().positive(),
     }).nullable().default(null),
+    /** Optional external results page (e.g. table-hockey.eu), shared from the Norwegian source to both languages. Takes precedence over the SportScorpion link in the header. */
+    resultsUrl: z.url({ protocol: /^https$/ }).nullable().default(null),
     /** Optional stream link, shared from the Norwegian source to both languages. */
     streamUrl: z.url({ protocol: /^https$/ }).nullable().default(null),
   }).superRefine((data, ctx) => {

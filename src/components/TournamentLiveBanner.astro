@@ -11,13 +11,14 @@ const { lang } = Astro.props;
 const now = new Date();
 // Keep every configured event in the HTML so an older static build can activate it.
 const tournaments = (await getTournamentsSorted(now, lang))
-  .filter((tournament) => tournament.entry.data.results || tournament.entry.data.streamUrl)
+  .filter((tournament) => tournament.entry.data.resultsUrl || tournament.entry.data.results || tournament.entry.data.streamUrl)
   .map((tournament) => ({
     name: tournament.name,
     date: tournament.entry.data.date,
-    resultsUrl: tournament.entry.data.results
-      ? `https://th.sportscorpion.com/eng/tournament/id/${tournament.entry.data.results.tournamentId}/`
-      : null,
+    resultsUrl: tournament.entry.data.resultsUrl
+      ?? (tournament.entry.data.results
+        ? `https://th.sportscorpion.com/eng/tournament/id/${tournament.entry.data.results.tournamentId}/`
+        : null),
     streamUrl: tournament.entry.data.streamUrl,
     ongoing: tournamentDayStatus(tournament.entry.data.date, now) === 'ongoing',
   }));
