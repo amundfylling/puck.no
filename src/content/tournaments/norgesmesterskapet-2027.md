@@ -6,6 +6,7 @@ location: "Bergen"
 prices: "400 kr for seniorspillere; 200 kr for juniorspillere; Gratis for spillere under 13 år; Gratis for spillere i sin første sesong"
 playingSystem: null
 status: "upcoming"
+resultsUrl: "https://table-hockey.eu/tournaments/99"
 ---
 ![NM 2027 - Åpen klasse](/media/images/norgesmesterskapet-2026-2cf16961.webp)
 
