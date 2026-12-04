@@ -33,14 +33,13 @@ const eventDate = event ? formatNoDate(event.data.date, lang) : null;
 const l = en
   ? {
       eyebrow: 'The Norwegian table hockey gala',
-      cta: 'Nominate now',
+      awardedLabel: 'Awarded',
+      deadlineLabel: 'Deadline',
       hof: 'Hall of fame',
-      awardedAt: `Awarded at the NM ${awards.year} banquet`,
-      deadline: `Nominations close ${closeDate}`,
       loading: 'Checking status…',
       openStatus: 'Nominations are open',
       closedStatus: 'Nominations are closed',
-      totalLabel: 'nominations so far',
+      totalLabel: 'Nominations',
       nominee: 'Who do you nominate?',
       nomineePlaceholder: 'Player, club or event',
       reason: 'Why?',
@@ -58,7 +57,7 @@ const l = en
       genericError: 'Something went wrong. Please try again later.',
       networkError: 'Network error. Please try again.',
       emptyError: 'Nominate someone for at least one puck.',
-      successEyebrow: 'Puck in the net!',
+      successEyebrow: 'Sent',
       successTitle: 'Thanks for your nominations',
       successBody: 'Your nominations are in. See you at the banquet!',
       again: 'Nominate more',
@@ -66,14 +65,13 @@ const l = en
     }
   : {
       eyebrow: 'Norsk bordhockeys idrettsgalla',
-      cta: 'Nominer nå',
+      awardedLabel: 'Deles ut',
+      deadlineLabel: 'Nominasjonsfrist',
       hof: 'Hall of fame',
-      awardedAt: `Deles ut på banketten under NM ${awards.year}`,
-      deadline: `Nominasjonsfrist ${closeDate}`,
       loading: 'Sjekker status…',
       openStatus: 'Nominasjonen er åpen',
       closedStatus: 'Nominasjonen er stengt',
-      totalLabel: 'nominasjoner så langt',
+      totalLabel: 'Nominasjoner',
       nominee: 'Hvem nominerer du?',
       nomineePlaceholder: 'Spiller, klubb eller hendelse',
       reason: 'Hvorfor?',
@@ -91,7 +89,7 @@ const l = en
       genericError: 'Noe gikk galt. Prøv igjen senere.',
       networkError: 'Nettverksfeil. Prøv igjen.',
       emptyError: 'Nominer noen i minst én kategori.',
-      successEyebrow: 'Pucken er i mål!',
+      successEyebrow: 'Sendt',
       successTitle: 'Takk for nominasjonene',
       successBody: 'Nominasjonene dine er levert. Vi ses på banketten!',
       again: 'Nominer flere',
@@ -99,105 +97,49 @@ const l = en
     };
 ---
 
-<div class="pa-page">
-  <header class="pa-stage relative isolate overflow-hidden text-white">
-    <div class="pa-spot pa-spot-a" aria-hidden="true"></div>
-    <div class="pa-spot pa-spot-b" aria-hidden="true"></div>
-    <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-12 sm:pb-20 sm:pt-16 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-      <div class="hero-reveal">
-        <p class="text-sm font-semibold tracking-wide text-white/70">{l.eyebrow}</p>
-        <h1 class="pa-title mt-3 font-extrabold leading-[0.9] tracking-tight">
-          <span class="block">Puck</span>
-          <span class="block">Awards <span class="pa-year">{awards.year}</span></span>
-        </h1>
-        <p class="mt-6 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">{en ? awards.introEn : awards.introNo}</p>
+<article class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+  <div class="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
+    <header class="min-w-0">
+      <p class="text-sm font-semibold text-slate-600">{l.eyebrow}</p>
+      <h1 class="mt-2 max-w-3xl text-4xl leading-[1.08] font-extrabold text-navy sm:text-5xl lg:text-[3.5rem]">Puck Awards {awards.year}</h1>
+      <p class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-navy" role="status">
+        <span data-status-dot class="h-2 w-2 shrink-0 rounded-full bg-slate-400" aria-hidden="true"></span>
+        <span data-status-text>{l.loading}</span>
+      </p>
+      <p class="mt-6 max-w-3xl leading-relaxed text-slate-700">{en ? awards.introEn : awards.introNo}</p>
+    </header>
 
-        <ul class="mt-8 grid gap-2 text-sm text-white/85">
-          <li class="flex items-center gap-2">
-            <span data-status-dot class="inline-block size-2 shrink-0 rounded-full bg-white/40" aria-hidden="true"></span>
-            <span data-status-text>{l.loading}</span>
-          </li>
-          <li class="flex items-center gap-2">
-            <span class="inline-block size-2 shrink-0 rounded-full bg-white/25" aria-hidden="true"></span>
-            <span>{l.deadline}</span>
-          </li>
-          <li class="flex items-center gap-2">
-            <span class="inline-block size-2 shrink-0 rounded-full bg-white/25" aria-hidden="true"></span>
+    <aside class="min-w-0 border-y border-slate-200 lg:self-start lg:border-y-0 lg:border-l lg:pl-8">
+      <h2 class="sr-only">{en ? 'Facts' : 'Fakta'}</h2>
+      <dl class="text-sm">
+        <div class="grid grid-cols-[8rem_minmax(0,1fr)] gap-3 border-b border-slate-200 py-3">
+          <dt class="font-medium text-slate-600">{l.awardedLabel}</dt>
+          <dd class="font-semibold text-navy">
             {event && eventHref ? (
-              <a href={eventHref} class="underline decoration-white/30 underline-offset-4 hover:decoration-white">
-                {l.awardedAt} · {event.data.location}, {eventDate}
-              </a>
+              <a href={eventHref} class="text-brand no-underline hover:underline">NM {awards.year}, {event.data.location}, {eventDate}</a>
             ) : (
-              <span>{l.awardedAt}</span>
+              <span>NM {awards.year}</span>
             )}
-          </li>
-        </ul>
-
-        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-          <a href="#nominer" data-cta class="pa-cta">{l.cta}</a>
-          <a href="#hall-of-fame" class="text-sm font-semibold text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white hover:decoration-white">{l.hof}</a>
+          </dd>
         </div>
-      </div>
+        <div class="grid grid-cols-[8rem_minmax(0,1fr)] gap-3 border-b border-slate-200 py-3">
+          <dt class="font-medium text-slate-600">{l.deadlineLabel}</dt>
+          <dd class="font-semibold text-navy">{closeDate}</dd>
+        </div>
+        <div class="grid grid-cols-[8rem_minmax(0,1fr)] gap-3 py-3">
+          <dt class="font-medium text-slate-600">{l.totalLabel}</dt>
+          <dd data-total class="font-semibold tabular-nums text-navy">–</dd>
+        </div>
+      </dl>
+      <p class="border-t border-slate-200 py-4 text-sm">
+        <a href="#hall-of-fame" class="font-semibold text-brand no-underline hover:underline">{l.hof}</a>
+      </p>
+    </aside>
+  </div>
 
-      <div class="pa-trophy-wrap" aria-hidden="true">
-        <svg class="pa-trophy" viewBox="0 0 240 280" role="presentation">
-          <defs>
-            <linearGradient id="pa-puck-side" x1="0" x2="1">
-              <stop offset="0" stop-color="#0b0d12" />
-              <stop offset="0.45" stop-color="#3a414f" />
-              <stop offset="0.6" stop-color="#151922" />
-              <stop offset="1" stop-color="#050608" />
-            </linearGradient>
-            <linearGradient id="pa-puck-top" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#4b5363" />
-              <stop offset="0.5" stop-color="#1c212b" />
-              <stop offset="1" stop-color="#0d1016" />
-            </linearGradient>
-            <linearGradient id="pa-base" x1="0" x2="1">
-              <stop offset="0" stop-color="#8f99ab" />
-              <stop offset="0.35" stop-color="#eef2f7" />
-              <stop offset="0.55" stop-color="#b9c2d0" />
-              <stop offset="1" stop-color="#6b7486" />
-            </linearGradient>
-            <linearGradient id="pa-base-dark" x1="0" x2="1">
-              <stop offset="0" stop-color="#1b2433" />
-              <stop offset="0.5" stop-color="#2c3a52" />
-              <stop offset="1" stop-color="#111827" />
-            </linearGradient>
-          </defs>
-          <ellipse cx="120" cy="262" rx="92" ry="12" fill="#000" opacity="0.35" />
-          <!-- pedestal -->
-          <path d="M52 226h136l10 34H42z" fill="url(#pa-base-dark)" />
-          <rect x="66" y="200" width="108" height="28" rx="3" fill="url(#pa-base)" />
-          <rect x="96" y="150" width="48" height="52" fill="url(#pa-base)" />
-          <rect x="84" y="140" width="72" height="12" rx="3" fill="url(#pa-base)" />
-          <text x="120" y="219" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="11" fill="#1b2433" letter-spacing="1.5">PUCK AWARDS</text>
-          <!-- the puck, standing a little tilted -->
-          <g class="pa-puck">
-            <path d="M48 70a72 26 0 0 0 144 0v34a72 26 0 0 1-144 0z" fill="url(#pa-puck-side)" />
-            <ellipse cx="120" cy="70" rx="72" ry="26" fill="url(#pa-puck-top)" />
-            <ellipse cx="120" cy="70" rx="54" ry="18" fill="none" stroke="#c8102e" stroke-width="3" />
-            <ellipse cx="102" cy="62" rx="22" ry="5" fill="#fff" opacity="0.12" />
-            <path d="M48 87a72 26 0 0 0 144 0" fill="none" stroke="#c8102e" stroke-width="2" opacity="0.9" />
-          </g>
-          <!-- sparkles -->
-          <g fill="#fff">
-            <path class="pa-spark s1" d="M30 40l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" />
-            <path class="pa-spark s2" d="M206 26l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" />
-            <path class="pa-spark s3" d="M214 150l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" />
-          </g>
-        </svg>
-        <p class="pa-total">
-          <span data-total class="pa-total-n">–</span>
-          <span class="pa-total-label">{l.totalLabel}</span>
-        </p>
-      </div>
-    </div>
-  </header>
-
-  <section id="nominer" aria-labelledby="puckene-heading" class="mx-auto max-w-6xl px-4 pt-12 sm:pt-16">
-    <h2 id="puckene-heading" class="text-3xl font-extrabold text-navy sm:text-4xl">{en ? awards.categoriesHeadingEn : awards.categoriesHeadingNo}</h2>
-    <p class="mt-3 max-w-2xl text-slate-600">{l.privacy}</p>
+  <section id="nominer" aria-labelledby="puckene-heading" class="mt-12 scroll-mt-24 border-t border-slate-200 pt-10 sm:mt-16">
+    <h2 id="puckene-heading" class="text-2xl font-bold text-navy sm:text-3xl">{en ? awards.categoriesHeadingEn : awards.categoriesHeadingNo}</h2>
+    <p class="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600">{l.privacy}</p>
 
     <p data-awards-closed class="mt-8 hidden border-l-4 border-navy bg-ice px-4 py-3 text-slate-700">{l.closed}</p>
     <p data-awards-error class="mt-8 hidden border-l-4 border-brand bg-red-50 px-4 py-3 text-slate-700">{l.statusError}</p>
@@ -206,7 +148,7 @@ const l = en
     <form
       data-awards-form
       novalidate
-      class="mt-6"
+      class="mt-8"
       data-sending={l.sending}
       data-generic-error={l.genericError}
       data-network-error={l.networkError}
@@ -219,21 +161,19 @@ const l = en
       data-lang={lang}
     >
       <ol class="divide-y divide-slate-200 border-y border-slate-200">
-        {awards.categories.map((category, index) => (
-          <li class="pa-cat grid grid-cols-[3.25rem_minmax(0,1fr)] gap-x-4 gap-y-5 py-8 md:grid-cols-[4rem_minmax(0,20rem)_minmax(0,1fr)] md:gap-8" data-category={category.id}>
-            <span class="pa-disc" data-marker aria-hidden="true">
-              <span class="pa-disc-n">{index + 1}</span>
-              <svg class="pa-disc-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            </span>
+        {awards.categories.map((category) => (
+          <li class="grid gap-5 py-8 md:grid-cols-[18rem_minmax(0,1fr)] md:gap-12" data-category={category.id}>
             <div>
-              <h3 id={`puck-${category.id}`} class="text-2xl font-bold text-navy">{category.name}</h3>
-              <p class="mt-2 leading-relaxed text-slate-600">{en ? category.descriptionEn : category.descriptionNo}</p>
-              <p class="mt-3 flex items-center gap-2 text-sm text-slate-500">
-                <span class="inline-block size-1.5 rounded-full bg-slate-400" aria-hidden="true"></span>
+              <h3 id={`puck-${category.id}`} class="flex items-center gap-2 text-xl font-bold text-navy">
+                {category.name}
+                <svg data-check class="hidden h-5 w-5 shrink-0 text-green-600" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600">{en ? category.descriptionEn : category.descriptionNo}</p>
+              <p class="mt-3 text-sm font-medium text-slate-600">
                 <span data-count={category.id} aria-live="polite">&nbsp;</span>
               </p>
             </div>
-            <div data-awards-input class="col-span-2 grid content-start gap-4 md:col-span-1">
+            <div data-awards-input class="grid max-w-2xl content-start gap-4">
               <label class="grid gap-1 text-sm font-semibold text-navy">
                 <span>{l.nominee}</span>
                 <input
@@ -244,25 +184,24 @@ const l = en
                   enterkeyhint="next"
                   placeholder={l.nomineePlaceholder}
                   aria-describedby={`puck-${category.id}`}
-                  class="pa-input"
+                  class="rounded border border-slate-300 px-3 py-2 font-normal"
                 />
               </label>
               <label class="grid gap-1 text-sm font-semibold text-navy">
-                <span>{l.reason} <span class="font-normal text-slate-500">{l.optional}</span></span>
-                <textarea name={`${category.id}.reason`} rows="2" maxlength="2000" class="pa-input"></textarea>
+                <span>{l.reason} <span class="font-normal text-slate-600">{l.optional}</span></span>
+                <textarea name={`${category.id}.reason`} rows="2" maxlength="2000" class="rounded border border-slate-300 px-3 py-2 font-normal"></textarea>
               </label>
             </div>
           </li>
         ))}
       </ol>
 
-      <div data-awards-input class="grid gap-6 py-10 md:grid-cols-[4rem_minmax(0,20rem)_minmax(0,1fr)] md:gap-8">
+      <div data-awards-input class="grid gap-5 py-8 md:grid-cols-[18rem_minmax(0,1fr)] md:gap-12">
         <div class="hidden md:block"></div>
-        <div class="hidden md:block"></div>
-        <div class="grid content-start gap-5">
+        <div class="grid max-w-2xl gap-4">
           <label class="grid gap-1 text-sm font-semibold text-navy">
-            <span>{l.yourName} <span class="font-normal text-slate-500">{l.optional}</span></span>
-            <input name="nominator" type="text" maxlength="120" autocomplete="name" class="pa-input" />
+            <span>{l.yourName} <span class="font-normal text-slate-600">{l.optional}</span></span>
+            <input name="nominator" type="text" maxlength="120" autocomplete="name" class="rounded border border-slate-300 px-3 py-2 font-normal" />
           </label>
           <!-- Honeypot: hidden from people and screen readers, tempting for bots. -->
           <div class="pa-hp" aria-hidden="true">
@@ -272,35 +211,27 @@ const l = en
       </div>
 
       <div data-awards-input class="pa-bar">
-        <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          <div class="flex min-w-0 items-center gap-3">
-            <span class="hidden gap-1 sm:flex" aria-hidden="true">
-              {awards.categories.map((c) => <span class="pa-pip" data-pip={c.id}></span>)}
-            </span>
-            <span data-filled class="truncate text-sm text-slate-600" aria-live="polite">{l.filled.replace('{n}', '0')}</span>
-          </div>
+        <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <span data-filled class="text-sm font-medium text-slate-600" aria-live="polite">{l.filled.replace('{n}', '0')}</span>
           <button type="submit" data-submit disabled class="btn-primary shrink-0 disabled:cursor-not-allowed disabled:opacity-50">{l.submit}</button>
         </div>
       </div>
-      <p data-message role="alert" tabindex="-1" class="mx-auto mt-4 hidden max-w-6xl rounded px-3 py-2 text-sm font-semibold"></p>
+      <p data-message role="alert" tabindex="-1" class="mt-4 hidden rounded px-3 py-2 text-sm font-semibold"></p>
     </form>
 
-    <div data-awards-success class="pa-success hidden" tabindex="-1">
-      <svg class="pa-goal" viewBox="0 0 200 90" aria-hidden="true">
-        <path d="M130 18h52v58h-52" fill="none" stroke="#c8102e" stroke-width="4" stroke-linejoin="round" />
-        <path d="M136 24h40v46h-40z" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4" />
-        <path d="M136 36h40M136 48h40M136 60h40M148 24v46M160 24v46" stroke="#cbd5e1" stroke-width="1" />
-        <g class="pa-goal-puck"><ellipse cx="20" cy="66" rx="14" ry="5" fill="#111" /><rect x="6" y="60" width="28" height="6" fill="#111" /><ellipse cx="20" cy="60" rx="14" ry="5" fill="#2b313c" /></g>
-      </svg>
-      <p class="mt-4 text-sm font-semibold text-brand">{l.successEyebrow}</p>
-      <h3 class="mt-1 text-3xl font-extrabold text-navy sm:text-4xl">{l.successTitle}</h3>
-      <p class="mt-3 text-slate-600">{l.successBody}</p>
+    <div data-awards-success class="hidden border-t border-slate-200 pt-10 outline-none" tabindex="-1">
+      <p class="inline-flex items-center gap-2 text-sm font-semibold text-navy">
+        <span class="h-2 w-2 shrink-0 rounded-full bg-green-500" aria-hidden="true"></span>
+        {l.successEyebrow}
+      </p>
+      <h3 class="mt-2 text-2xl font-bold text-navy sm:text-3xl">{l.successTitle}</h3>
+      <p class="mt-2 text-slate-700">{l.successBody}</p>
       <button type="button" data-again class="btn-outline mt-6">{l.again}</button>
     </div>
   </section>
 
   <PuckAwardsHallOfFame lang={lang} />
-</div>
+</article>
 
 <canvas data-confetti class="pointer-events-none fixed inset-0 z-50 hidden h-full w-full" aria-hidden="true"></canvas>
 
@@ -330,7 +261,7 @@ const l = en
     const setOpenState = (open: boolean) => {
       const dot = document.querySelector<HTMLElement>('[data-status-dot]');
       const text = document.querySelector<HTMLElement>('[data-status-text]');
-      if (dot) dot.className = `inline-block size-2 shrink-0 rounded-full ${open ? 'bg-green-400 pa-live' : 'bg-white/40'}`;
+      if (dot) dot.className = `h-2 w-2 shrink-0 rounded-full ${open ? 'bg-green-500' : 'bg-slate-400'}`;
       if (text) text.textContent = open ? d.openText ?? '' : d.closedText ?? '';
       form.querySelectorAll<HTMLElement>('[data-awards-input]').forEach((el) => el.toggleAttribute('hidden', !open));
       document.querySelector('[data-awards-closed]')?.classList.toggle('hidden', open);
@@ -354,7 +285,7 @@ const l = en
       requestAnimationFrame(step);
     };
 
-    const showCounts = (counts: Record<string, number>, bump = false) => {
+    const showCounts = (counts: Record<string, number>) => {
       lastCounts = counts;
       let sum = 0;
       for (const [id, n] of Object.entries(counts)) {
@@ -362,7 +293,6 @@ const l = en
         const el = form.querySelector<HTMLElement>(`[data-count="${id}"]`);
         if (!el) continue;
         tick(el, n, (v) => `${numberFormat.format(v)} ${v === 1 ? d.countOne : d.countMany}`);
-        if (bump) el.closest('p')?.classList.add('pa-bump');
       }
       const total = document.querySelector<HTMLElement>('[data-total]');
       if (total) tick(total, sum, (v) => numberFormat.format(v));
@@ -387,7 +317,7 @@ const l = en
 
     const showMessage = (text: string) => {
       msg.textContent = text;
-      msg.className = 'mx-auto mt-4 max-w-6xl rounded bg-red-50 px-3 py-2 text-sm font-semibold text-brand-dark';
+      msg.className = 'mt-4 rounded bg-red-50 px-3 py-2 text-sm font-semibold text-brand-dark';
       msg.focus();
     };
 
@@ -397,8 +327,7 @@ const l = en
         const id = item.dataset.category!;
         const nominee = item.querySelector<HTMLInputElement>('input')?.value.trim() ?? '';
         const reason = item.querySelector<HTMLTextAreaElement>('textarea')?.value.trim() ?? '';
-        item.querySelector('[data-marker]')?.toggleAttribute('data-filled', nominee !== '');
-        form.querySelector(`[data-pip="${id}"]`)?.toggleAttribute('data-filled', nominee !== '');
+        item.querySelector('[data-check]')?.classList.toggle('hidden', nominee === '');
         if (nominee || reason) nominations[id] = { nominee, reason };
       }
       return nominations;
@@ -457,7 +386,7 @@ const l = en
             rect.left + rect.width / 2,
             rect.top,
           );
-          if (body.counts) showCounts(body.counts, true);
+          if (body.counts) showCounts(body.counts);
           void loadStatus(); // fresh ticket for "nominate more"
         } else {
           showMessage(body.error ?? d.genericError ?? '');
@@ -475,7 +404,6 @@ const l = en
       success.classList.add('hidden');
       form.classList.remove('hidden');
       showCounts(lastCounts);
-      form.querySelectorAll('.pa-bump').forEach((el) => el.classList.remove('pa-bump'));
       items[0]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       items[0]?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
     });
@@ -486,151 +414,10 @@ const l = en
 </script>
 
 <style is:global>
-  .pa-stage {
-    background: #070f20;
+  [data-awards-form] input,
+  [data-awards-form] textarea {
+    font-size: 16px; /* no iOS zoom on focus */
   }
-  .pa-spot {
-    position: absolute;
-    z-index: -1;
-    border-radius: 9999px;
-    filter: blur(60px);
-    pointer-events: none;
-  }
-  .pa-spot-a {
-    inset: -30% auto auto 45%;
-    width: 38rem;
-    height: 38rem;
-    background: radial-gradient(closest-side, rgb(200 16 46 / 0.45), transparent);
-  }
-  .pa-spot-b {
-    inset: auto auto -40% -10%;
-    width: 34rem;
-    height: 34rem;
-    background: radial-gradient(closest-side, rgb(14 42 87 / 0.9), transparent);
-  }
-  .pa-title {
-    font-size: clamp(3.5rem, 13vw, 7.5rem);
-  }
-  .pa-year {
-    color: transparent;
-    -webkit-text-stroke: 2px var(--color-brand);
-  }
-  .pa-cta {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    gap: 0.5rem;
-    border-radius: 0.375rem;
-    background: #fff;
-    padding: 0.625rem 1.25rem;
-    font-weight: 700;
-    color: var(--color-navy);
-    transition: transform 0.15s ease;
-  }
-  .pa-cta:hover {
-    transform: translateY(-1px);
-  }
-  .pa-cta::after {
-    content: '↓';
-  }
-  .pa-trophy-wrap {
-    display: grid;
-    justify-items: center;
-    gap: 0.75rem;
-  }
-  .pa-trophy {
-    width: min(70vw, 18rem);
-    height: auto;
-    overflow: visible;
-  }
-  .pa-puck {
-    transform-origin: 120px 87px;
-    animation: pa-float 5s ease-in-out infinite;
-  }
-  .pa-spark {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: pa-twinkle 2.4s ease-in-out infinite;
-  }
-  .pa-spark.s2 { animation-delay: 0.8s; }
-  .pa-spark.s3 { animation-delay: 1.6s; }
-  .pa-total {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-  }
-  .pa-total-n {
-    font-family: var(--font-display);
-    font-size: 2.5rem;
-    font-weight: 800;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-  }
-  .pa-total-label {
-    font-size: 0.875rem;
-    color: rgb(255 255 255 / 0.7);
-  }
-  .pa-live {
-    box-shadow: 0 0 0 0 rgb(74 222 128 / 0.7);
-    animation: pa-pulse 2s infinite;
-  }
-
-  .pa-disc {
-    position: relative;
-    display: flex;
-    width: 2.75rem;
-    height: 2.75rem;
-    margin-top: 0.125rem;
-    align-items: center;
-    justify-content: center;
-    border-radius: 9999px;
-    background: radial-gradient(circle at 35% 30%, #3b4252, #0b0d12 70%);
-    color: #fff;
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 800;
-    outline: 3px solid #e2e8f0;
-    outline-offset: 3px;
-    transition: outline-color 0.2s, background 0.2s, transform 0.25s;
-  }
-  @media (min-width: 768px) {
-    .pa-disc {
-      width: 3.5rem;
-      height: 3.5rem;
-      margin-top: 0;
-    }
-  }
-  .pa-disc-check {
-    position: absolute;
-    width: 1.5rem;
-    opacity: 0;
-    transform: scale(0.4);
-    transition: opacity 0.2s, transform 0.25s;
-  }
-  .pa-disc[data-filled] {
-    outline-color: var(--color-brand);
-    background: radial-gradient(circle at 35% 30%, #e0324e, var(--color-brand-dark) 70%);
-    transform: rotate(-8deg);
-  }
-  .pa-disc[data-filled] .pa-disc-n { opacity: 0; }
-  .pa-disc[data-filled] .pa-disc-check { opacity: 1; transform: scale(1); }
-
-  .pa-input {
-    border-radius: 0.375rem;
-    border: 1px solid #cbd5e1;
-    background: #fff;
-    padding: 0.625rem 0.75rem;
-    font-weight: 400;
-    font-size: 16px; /* no iOS zoom */
-    color: #1e293b;
-    transition: border-color 0.15s, box-shadow 0.15s;
-  }
-  .pa-input:focus {
-    outline: none;
-    border-color: var(--color-navy);
-    box-shadow: 0 0 0 3px rgb(14 42 87 / 0.15);
-  }
-
   .pa-hp {
     position: absolute !important;
     left: -10000px;
@@ -638,74 +425,17 @@ const l = en
     height: 1px;
     overflow: hidden;
   }
-
+  /* Submit stays reachable while scrolling the six pucks on a phone. */
   .pa-bar {
     position: sticky;
     bottom: 0;
     z-index: 20;
     margin-inline: calc(50% - 50vw);
-    border-top: 1px solid #e2e8f0;
-    background: rgb(255 255 255 / 0.96);
-    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--color-slate-200);
+    background: #fff;
     padding-bottom: env(safe-area-inset-bottom);
   }
-  .pa-bar[hidden],
   [data-awards-input][hidden] {
     display: none;
-  }
-  .pa-pip {
-    width: 0.75rem;
-    height: 0.75rem;
-    border-radius: 9999px;
-    background: #e2e8f0;
-    transition: background 0.2s, transform 0.2s;
-  }
-  .pa-pip[data-filled] {
-    background: var(--color-brand);
-    transform: scale(1.15);
-  }
-
-  .pa-bump {
-    animation: pa-bump 0.6s ease;
-    color: var(--color-brand);
-  }
-
-  .pa-success {
-    display: grid;
-    justify-items: center;
-    padding: 3.5rem 0 4rem;
-    text-align: center;
-    outline: none;
-  }
-  .pa-success.hidden { display: none; }
-  .pa-goal {
-    width: 14rem;
-  }
-  .pa-goal-puck {
-    animation: pa-shot 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-  }
-
-  @keyframes pa-float {
-    0%, 100% { transform: translateY(0) rotate(-6deg); }
-    50% { transform: translateY(-10px) rotate(-3deg); }
-  }
-  @keyframes pa-twinkle {
-    0%, 100% { opacity: 0.15; transform: scale(0.6); }
-    50% { opacity: 1; transform: scale(1); }
-  }
-  @keyframes pa-pulse {
-    70% { box-shadow: 0 0 0 8px rgb(74 222 128 / 0); }
-    100% { box-shadow: 0 0 0 0 rgb(74 222 128 / 0); }
-  }
-  @keyframes pa-bump {
-    30% { transform: scale(1.08); }
-  }
-  @keyframes pa-shot {
-    from { transform: translate(0, 0); }
-    to { transform: translate(134px, -14px); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .pa-puck, .pa-spark, .pa-live, .pa-bump, .pa-goal-puck { animation: none; }
-    .pa-goal-puck { transform: translate(134px, -14px); }
   }
 </style>

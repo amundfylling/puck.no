@@ -16,7 +16,7 @@ interface Particle {
   puck: boolean;
 }
 
-const COLORS = ['#c8102e', '#e0324e', '#0e2a57', '#3a5a94', '#cbd5e1', '#f5c542'];
+const COLORS = ['#c8102e', '#9e0c25', '#0e2a57', '#0a1f42', '#cbd5e1', '#94a3b8'];
 
 export function launchConfetti(canvas: HTMLCanvasElement, originX: number, originY: number): void {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
