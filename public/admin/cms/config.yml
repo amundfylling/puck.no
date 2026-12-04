@@ -11,7 +11,8 @@ backend:
 
 site_url: https://www.puck.no
 locale: 'no'
-logo_url: /favicon.png
+logo:
+  src: /favicon.png
 
 # CMS-opplastinger må være committet for at Cloudflare-bygg skal se dem.
 # prebuild optimaliserer kilden til den offentlige /media/images-stien.
@@ -243,6 +244,12 @@ collections:
           - { label: Tidligere, value: past }
         default: upcoming
         hint: 'Kun et hint — faktisk visning regnes ut fra datoen ved bygg.'
+      - label: Lenke til resultatside
+        name: resultsUrl
+        widget: string
+        required: false
+        pattern: ['^https://', 'Bruk en fullstendig HTTPS-lenke.']
+        hint: 'F.eks. turneringssiden på table-hockey.eu. Vises som resultatknapp øverst på turneringssiden og i forsidebanneret fra turneringsdagen, og brukes i stedet for SportScorpion-lenken. Den engelske siden bruker samme lenke.'
       - label: Lenke til direktesending
         name: streamUrl
         widget: string
@@ -429,7 +436,7 @@ collections:
                 widget: file
                 media_folder: public/media/audio
                 public_folder: /media/audio
-              - { label: Varighet (hint, f.eks. 05:38), name: duration_hint, widget: string, required: false }
+              - { label: 'Varighet (hint, f.eks. 05:38)', name: duration_hint, widget: string, required: false }
       - name: documents
         label: Årsmøtedokumenter (PDF)
         file: src/data/documents.json
@@ -448,5 +455,5 @@ collections:
                 widget: file
                 media_folder: public/media/pdf
                 public_folder: /media/pdf
-              - { label: Kildelenke (Wix, historisk), name: sourceUrl, widget: hidden, required: false }
+              - { label: 'Kildelenke (Wix, historisk)', name: sourceUrl, widget: hidden, required: false }
               - { label: Side, name: page, widget: hidden, default: '/årsmøter', required: false }
