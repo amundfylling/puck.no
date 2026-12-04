@@ -107,6 +107,8 @@ functions/               # Cloudflare Pages Functions (TypeScript):
   api/awards/admin/*              # password-protected (AWARDS_ADMIN_PASSWORD,
                                   # NOT Cloudflare Access): session, results,
                                   # nominations.csv, settings (open switch)
+  api/unsubscribe.ts              # GET/POST opt-out of tournament reminder
+                                  # emails (sent by mcp-remote's daily cron)
 migrations/              # ordered D1 schema migrations (apply all pending)
 wrangler.toml            # real production D1 binding (ID is public, not secret)
 .dev.vars.example        # local env template (Cloudflare TEST keys are safe)
