@@ -5,7 +5,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "postbuild": "node scripts/add-csp-hashes.mjs && node scripts/generate-agent-markdown.mjs",
-    "prebuild": "node scripts/gen-agent-skills-index.mjs && node scripts/check-illustrations.mjs && node scripts/gen-tournament-config.mjs && node scripts/gen-blog-post-keys.mjs && node scripts/fetch-ranking.mjs && node scripts/fetch-qualification.mjs && node scripts/optimize-media.mjs",
+    "prebuild": "node scripts/gen-agent-skills-index.mjs && node scripts/check-illustrations.mjs && node scripts/gen-tournament-config.mjs && node scripts/gen-blog-post-keys.mjs && node scripts/fetch-ranking.mjs && node scripts/fetch-qualification.mjs && node scripts/fetch-nbl-stats.mjs && node scripts/fetch-sportscorpion-stages.mjs && node scripts/optimize-media.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "check-links": "node scripts/check-links.mjs",
@@ -15,18 +15,20 @@
     "audit-generated": "node scripts/audit-generated.mjs",
     "generate:cloudflare-types": "wrangler types functions/worker-configuration.d.ts --env-interface CloudflareEnv --include-runtime false",
     "check:cloudflare-types": "wrangler types functions/worker-configuration.d.ts --env-interface CloudflareEnv --include-runtime false --check",
+    "test:e2e": "playwright test",
     "test": "node --test functions/lib/*.test.ts scripts/lib/*.test.mjs scripts/lib/*.test.ts scripts/seed-d1.test.mjs",
     "backfill-ranking": "node scripts/backfill-ranking-values.mjs",
+    "refresh-nbl-stats": "node scripts/fetch-nbl-stats.mjs",
     "refresh-qualification": "QUALIFICATION_FORCE_REFRESH=1 node scripts/fetch-qualification.mjs"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.4",
+    "@astrojs/sitemap": "^3.7.6",
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
     "@fontsource-variable/geist": "^5.3.0",
-    "@tailwindcss/vite": "^4.3.3",
-    "astro": "^7.3.3",
-    "jose": "^6.2.12",
-    "sharp": "^0.35.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.13",
+    "jose": "^6.2.18",
+    "sharp": "^0.35.5",
     "tailwindcss": "^4.3.3",
     "yaml": "^2.9.1"
   },
@@ -35,11 +37,13 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@astrojs/markdown-remark": "^7.3.1",
-    "@astrojs/markdown-satteri": "^0.4.1",
-    "@cloudflare/workers-types": "^5.20260918.1",
-    "marked": "^18.0.13",
+    "@astrojs/markdown-satteri": "^0.4.2",
+    "@axe-core/playwright": "^4.14.0",
+    "@cloudflare/workers-types": "^5.20261002.1",
+    "@playwright/test": "^1.63.0",
+    "marked": "^18.0.14",
     "turndown": "^7.2.4",
     "typescript": "^6.0.3",
-    "wrangler": "^4.134.0"
+    "wrangler": "^4.146.0"
   }
 }

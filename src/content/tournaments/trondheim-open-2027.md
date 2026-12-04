@@ -6,6 +6,7 @@ location: "Singsaker skole, Trondheim"
 prices: "300 kr for seniorspillere; 150 kr for juniorspillere; Gratis for spillere under 13 år; Gratis for spillere i sin første sesong"
 playingSystem: null
 status: "upcoming"
+resultsUrl: "https://table-hockey.eu/tournaments/97"
 ---
 ![Trondheim Open 2027](/media/images/trondheim-open-2025-a02e2af6.webp)
 
