@@ -72,13 +72,13 @@ const cmsIcon =
       <!-- Sidebar: static on desktop, slide-over drawer on mobile -->
       <div
         data-drawer-backdrop
-        class="fixed inset-0 z-30 hidden bg-navy-dark/60 backdrop-blur-sm lg:hidden"
+        class="fixed inset-0 z-30 hidden touch-none bg-navy-dark/60 backdrop-blur-sm lg:hidden"
       >
       </div>
       <aside
         id="admin-drawer"
         data-drawer
-        class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-white/5 bg-navy-dark text-slate-300 transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 dark:border-slate-800 dark:bg-slate-900"
+        class="fixed inset-y-0 left-0 z-40 flex max-h-dvh w-64 -translate-x-full flex-col overflow-y-auto overscroll-contain border-r border-white/5 bg-navy-dark text-slate-300 transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 dark:border-slate-800 dark:bg-slate-900"
       >
         <div class="flex h-20 items-center gap-3 px-5">
           <img src="/admin/icon-192.png" alt="" width="40" height="40" decoding="async" class="h-10 w-10 shrink-0" />
@@ -95,7 +95,7 @@ const cmsIcon =
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 18 18 6M6 6l12 12" /></svg>
           </button>
         </div>
-        <nav class="mt-2 flex-1 space-y-0.5 overflow-y-auto px-3" aria-label="Admin">
+        <nav class="mt-2 flex-1 space-y-0.5 px-3" aria-label="Admin">
           <p class="px-3 pb-2 text-xs font-medium text-slate-500">Administrasjon</p>
           {
             navItems.map((item) => (
@@ -125,7 +125,7 @@ const cmsIcon =
             </a>
           </div>
         </nav>
- <div class="border-t border-white/10 p-3 dark:border-slate-800">
+        <div class="border-t border-white/10 p-3 dark:border-slate-800">
           <a
             href="/"
             class="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
@@ -225,6 +225,8 @@ const cmsIcon =
         drawerOpen = open;
         drawer?.classList.toggle('-translate-x-full', !open);
         backdrop?.classList.toggle('hidden', !open);
+        // Lock the page behind the drawer so a swipe scrolls the menu, not the page.
+        document.documentElement.classList.toggle('overflow-hidden', open && !desktop.matches);
         document.body.classList.toggle('overflow-hidden', open && !desktop.matches);
         syncDrawerAccessibility();
         if (open) closeButton?.focus();
@@ -259,6 +261,7 @@ const cmsIcon =
         if (desktop.matches) {
           drawerOpen = false;
           backdrop?.classList.add('hidden');
+          document.documentElement.classList.remove('overflow-hidden');
           document.body.classList.remove('overflow-hidden');
         } else {
           drawer?.classList.add('-translate-x-full');
