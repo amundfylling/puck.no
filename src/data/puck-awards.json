@@ -5,6 +5,8 @@
   "eventSlug": "norgesmesterskapet-2027",
   "introNo": "Norges Bordhockeyforbund arrangerer hvert år Puck Awards under banketten i norgesmesterskapet (NM). Puck Awards er norsk bordhockeys idrettsgalla, og deltagerne i NM stemmer fram vinnerne. Puckene premierer gode og dårlige prestasjoner på og utenfor brettet i perioden fra og med fjorårets NM og fram til årets NM.",
   "introEn": "Every year the Norwegian Table Hockey Federation hosts Puck Awards at the banquet during the Norwegian Championship (NM). Puck Awards is Norwegian table hockey's sports gala, and the NM participants vote for the winners. The pucks reward good and bad performances on and off the table, from last year's NM up to this year's.",
+  "categoriesHeadingNo": "I år er det følgende Pucker som skal kåres",
+  "categoriesHeadingEn": "These are the pucks up for grabs this year",
   "categories": [
     {
       "id": "losnespucken",

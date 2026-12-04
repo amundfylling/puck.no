@@ -72,7 +72,7 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/admin') && !/\/404\/?$/.test(page),
+      filter: (page) => !page.includes('/admin') && !page.includes('/puck-awards/resultater') && !/\/404\/?$/.test(page),
     }),
   ],
   markdown: {
