@@ -1,0 +1,711 @@
+---
+/**
+ * Puck Awards nomination page (Norwegian + English mirror).
+ *
+ * Static shell + a small client script that asks /api/awards/status whether
+ * nominations are open, shows a nomination COUNT per puck (never names), and
+ * posts to /api/awards/nominations. Spam protection is server-side: honeypot,
+ * signed minimum-fill-time ticket and generous per-IP limits.
+ */
+import { getCollection } from 'astro:content';
+import awards from '../data/puck-awards.json';
+import { formatDate, formatNoDate } from '../lib/dates';
+import type { Lang } from '../lib/i18n';
+import PuckAwardsHallOfFame from './PuckAwardsHallOfFame.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const en = lang === 'en';
+const total = awards.categories.length;
+
+const closeDate = formatDate(new Date(`${awards.nominationsClose}T12:00:00Z`), lang);
+
+const [event] = await getCollection(
+  'tournaments',
+  (t) => t.data.lang === 'no' && t.data.slug === awards.eventSlug,
+);
+const eventHref = event ? `${en ? '/en' : ''}/turneringer/${event.data.slug}/` : null;
+const eventDate = event ? formatNoDate(event.data.date, lang) : null;
+
+const l = en
+  ? {
+      eyebrow: 'The Norwegian table hockey gala',
+      cta: 'Nominate now',
+      hof: 'Hall of fame',
+      awardedAt: `Awarded at the NM ${awards.year} banquet`,
+      deadline: `Nominations close ${closeDate}`,
+      loading: 'Checking status…',
+      openStatus: 'Nominations are open',
+      closedStatus: 'Nominations are closed',
+      totalLabel: 'nominations so far',
+      nominee: 'Who do you nominate?',
+      nomineePlaceholder: 'Player, club or event',
+      reason: 'Why?',
+      optional: '(optional)',
+      yourName: 'Your name',
+      submit: 'Send nominations',
+      sending: 'Sending…',
+      count: ['nomination', 'nominations'],
+      filled: `{n} of ${total} pucks`,
+      privacy:
+        'Skip as many pucks as you like. Nominations are anonymous unless you add your name, and nobody but the organisers sees who was nominated. The page only shows how many nominations each puck has.',
+      closed: `Nominations for Puck Awards ${awards.year} are closed. The winners are revealed at the banquet.`,
+      noscript: 'Nominating requires JavaScript.',
+      statusError: 'Could not reach the nomination service. Try reloading the page.',
+      genericError: 'Something went wrong. Please try again later.',
+      networkError: 'Network error. Please try again.',
+      emptyError: 'Nominate someone for at least one puck.',
+      successEyebrow: 'Puck in the net!',
+      successTitle: 'Thanks for your nominations',
+      successBody: 'Your nominations are in. See you at the banquet!',
+      again: 'Nominate more',
+      honeypot: 'Leave this field empty',
+    }
+  : {
+      eyebrow: 'Norsk bordhockeys idrettsgalla',
+      cta: 'Nominer nå',
+      hof: 'Hall of fame',
+      awardedAt: `Deles ut på banketten under NM ${awards.year}`,
+      deadline: `Nominasjonsfrist ${closeDate}`,
+      loading: 'Sjekker status…',
+      openStatus: 'Nominasjonen er åpen',
+      closedStatus: 'Nominasjonen er stengt',
+      totalLabel: 'nominasjoner så langt',
+      nominee: 'Hvem nominerer du?',
+      nomineePlaceholder: 'Spiller, klubb eller hendelse',
+      reason: 'Hvorfor?',
+      optional: '(valgfritt)',
+      yourName: 'Navnet ditt',
+      submit: 'Send nominasjoner',
+      sending: 'Sender…',
+      count: ['nominasjon', 'nominasjoner'],
+      filled: `{n} av ${total} pucker`,
+      privacy:
+        'Du kan hoppe over så mange pucker du vil. Nominasjonene er anonyme med mindre du skriver navnet ditt, og ingen andre enn arrangørene ser hvem som er nominert. Siden viser bare hvor mange nominasjoner hver puck har fått.',
+      closed: `Nominasjonen til Puck Awards ${awards.year} er stengt. Vinnerne kåres på banketten.`,
+      noscript: 'Nominasjon krever JavaScript.',
+      statusError: 'Fikk ikke kontakt med nominasjonstjenesten. Prøv å laste inn siden på nytt.',
+      genericError: 'Noe gikk galt. Prøv igjen senere.',
+      networkError: 'Nettverksfeil. Prøv igjen.',
+      emptyError: 'Nominer noen i minst én kategori.',
+      successEyebrow: 'Pucken er i mål!',
+      successTitle: 'Takk for nominasjonene',
+      successBody: 'Nominasjonene dine er levert. Vi ses på banketten!',
+      again: 'Nominer flere',
+      honeypot: 'La dette feltet stå tomt',
+    };
+---
+
+<div class="pa-page">
+  <header class="pa-stage relative isolate overflow-hidden text-white">
+    <div class="pa-spot pa-spot-a" aria-hidden="true"></div>
+    <div class="pa-spot pa-spot-b" aria-hidden="true"></div>
+    <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-12 sm:pb-20 sm:pt-16 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+      <div class="hero-reveal">
+        <p class="text-sm font-semibold tracking-wide text-white/70">{l.eyebrow}</p>
+        <h1 class="pa-title mt-3 font-extrabold leading-[0.9] tracking-tight">
+          <span class="block">Puck</span>
+          <span class="block">Awards <span class="pa-year">{awards.year}</span></span>
+        </h1>
+        <p class="mt-6 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">{en ? awards.introEn : awards.introNo}</p>
+
+        <ul class="mt-8 grid gap-2 text-sm text-white/85">
+          <li class="flex items-center gap-2">
+            <span data-status-dot class="inline-block size-2 shrink-0 rounded-full bg-white/40" aria-hidden="true"></span>
+            <span data-status-text>{l.loading}</span>
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="inline-block size-2 shrink-0 rounded-full bg-white/25" aria-hidden="true"></span>
+            <span>{l.deadline}</span>
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="inline-block size-2 shrink-0 rounded-full bg-white/25" aria-hidden="true"></span>
+            {event && eventHref ? (
+              <a href={eventHref} class="underline decoration-white/30 underline-offset-4 hover:decoration-white">
+                {l.awardedAt} · {event.data.location}, {eventDate}
+              </a>
+            ) : (
+              <span>{l.awardedAt}</span>
+            )}
+          </li>
+        </ul>
+
+        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <a href="#nominer" data-cta class="pa-cta">{l.cta}</a>
+          <a href="#hall-of-fame" class="text-sm font-semibold text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white hover:decoration-white">{l.hof}</a>
+        </div>
+      </div>
+
+      <div class="pa-trophy-wrap" aria-hidden="true">
+        <svg class="pa-trophy" viewBox="0 0 240 280" role="presentation">
+          <defs>
+            <linearGradient id="pa-puck-side" x1="0" x2="1">
+              <stop offset="0" stop-color="#0b0d12" />
+              <stop offset="0.45" stop-color="#3a414f" />
+              <stop offset="0.6" stop-color="#151922" />
+              <stop offset="1" stop-color="#050608" />
+            </linearGradient>
+            <linearGradient id="pa-puck-top" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#4b5363" />
+              <stop offset="0.5" stop-color="#1c212b" />
+              <stop offset="1" stop-color="#0d1016" />
+            </linearGradient>
+            <linearGradient id="pa-base" x1="0" x2="1">
+              <stop offset="0" stop-color="#8f99ab" />
+              <stop offset="0.35" stop-color="#eef2f7" />
+              <stop offset="0.55" stop-color="#b9c2d0" />
+              <stop offset="1" stop-color="#6b7486" />
+            </linearGradient>
+            <linearGradient id="pa-base-dark" x1="0" x2="1">
+              <stop offset="0" stop-color="#1b2433" />
+              <stop offset="0.5" stop-color="#2c3a52" />
+              <stop offset="1" stop-color="#111827" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="120" cy="262" rx="92" ry="12" fill="#000" opacity="0.35" />
+          <!-- pedestal -->
+          <path d="M52 226h136l10 34H42z" fill="url(#pa-base-dark)" />
+          <rect x="66" y="200" width="108" height="28" rx="3" fill="url(#pa-base)" />
+          <rect x="96" y="150" width="48" height="52" fill="url(#pa-base)" />
+          <rect x="84" y="140" width="72" height="12" rx="3" fill="url(#pa-base)" />
+          <text x="120" y="219" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="11" fill="#1b2433" letter-spacing="1.5">PUCK AWARDS</text>
+          <!-- the puck, standing a little tilted -->
+          <g class="pa-puck">
+            <path d="M48 70a72 26 0 0 0 144 0v34a72 26 0 0 1-144 0z" fill="url(#pa-puck-side)" />
+            <ellipse cx="120" cy="70" rx="72" ry="26" fill="url(#pa-puck-top)" />
+            <ellipse cx="120" cy="70" rx="54" ry="18" fill="none" stroke="#c8102e" stroke-width="3" />
+            <ellipse cx="102" cy="62" rx="22" ry="5" fill="#fff" opacity="0.12" />
+            <path d="M48 87a72 26 0 0 0 144 0" fill="none" stroke="#c8102e" stroke-width="2" opacity="0.9" />
+          </g>
+          <!-- sparkles -->
+          <g fill="#fff">
+            <path class="pa-spark s1" d="M30 40l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" />
+            <path class="pa-spark s2" d="M206 26l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" />
+            <path class="pa-spark s3" d="M214 150l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" />
+          </g>
+        </svg>
+        <p class="pa-total">
+          <span data-total class="pa-total-n">–</span>
+          <span class="pa-total-label">{l.totalLabel}</span>
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <section id="nominer" aria-labelledby="puckene-heading" class="mx-auto max-w-6xl px-4 pt-12 sm:pt-16">
+    <h2 id="puckene-heading" class="text-3xl font-extrabold text-navy sm:text-4xl">{en ? awards.categoriesHeadingEn : awards.categoriesHeadingNo}</h2>
+    <p class="mt-3 max-w-2xl text-slate-600">{l.privacy}</p>
+
+    <p data-awards-closed class="mt-8 hidden border-l-4 border-navy bg-ice px-4 py-3 text-slate-700">{l.closed}</p>
+    <p data-awards-error class="mt-8 hidden border-l-4 border-brand bg-red-50 px-4 py-3 text-slate-700">{l.statusError}</p>
+    <noscript><p class="mt-8 font-semibold text-brand">{l.noscript}</p></noscript>
+
+    <form
+      data-awards-form
+      novalidate
+      class="mt-6"
+      data-sending={l.sending}
+      data-generic-error={l.genericError}
+      data-network-error={l.networkError}
+      data-empty-error={l.emptyError}
+      data-filled-template={l.filled}
+      data-count-one={l.count[0]}
+      data-count-many={l.count[1]}
+      data-open-text={l.openStatus}
+      data-closed-text={l.closedStatus}
+      data-lang={lang}
+    >
+      <ol class="divide-y divide-slate-200 border-y border-slate-200">
+        {awards.categories.map((category, index) => (
+          <li class="pa-cat grid grid-cols-[3.25rem_minmax(0,1fr)] gap-x-4 gap-y-5 py-8 md:grid-cols-[4rem_minmax(0,20rem)_minmax(0,1fr)] md:gap-8" data-category={category.id}>
+            <span class="pa-disc" data-marker aria-hidden="true">
+              <span class="pa-disc-n">{index + 1}</span>
+              <svg class="pa-disc-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </span>
+            <div>
+              <h3 id={`puck-${category.id}`} class="text-2xl font-bold text-navy">{category.name}</h3>
+              <p class="mt-2 leading-relaxed text-slate-600">{en ? category.descriptionEn : category.descriptionNo}</p>
+              <p class="mt-3 flex items-center gap-2 text-sm text-slate-500">
+                <span class="inline-block size-1.5 rounded-full bg-slate-400" aria-hidden="true"></span>
+                <span data-count={category.id} aria-live="polite">&nbsp;</span>
+              </p>
+            </div>
+            <div data-awards-input class="col-span-2 grid content-start gap-4 md:col-span-1">
+              <label class="grid gap-1 text-sm font-semibold text-navy">
+                <span>{l.nominee}</span>
+                <input
+                  name={`${category.id}.nominee`}
+                  type="text"
+                  maxlength="120"
+                  autocomplete="off"
+                  enterkeyhint="next"
+                  placeholder={l.nomineePlaceholder}
+                  aria-describedby={`puck-${category.id}`}
+                  class="pa-input"
+                />
+              </label>
+              <label class="grid gap-1 text-sm font-semibold text-navy">
+                <span>{l.reason} <span class="font-normal text-slate-500">{l.optional}</span></span>
+                <textarea name={`${category.id}.reason`} rows="2" maxlength="2000" class="pa-input"></textarea>
+              </label>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <div data-awards-input class="grid gap-6 py-10 md:grid-cols-[4rem_minmax(0,20rem)_minmax(0,1fr)] md:gap-8">
+        <div class="hidden md:block"></div>
+        <div class="hidden md:block"></div>
+        <div class="grid content-start gap-5">
+          <label class="grid gap-1 text-sm font-semibold text-navy">
+            <span>{l.yourName} <span class="font-normal text-slate-500">{l.optional}</span></span>
+            <input name="nominator" type="text" maxlength="120" autocomplete="name" class="pa-input" />
+          </label>
+          <!-- Honeypot: hidden from people and screen readers, tempting for bots. -->
+          <div class="pa-hp" aria-hidden="true">
+            <label>{l.honeypot}<input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+          </div>
+        </div>
+      </div>
+
+      <div data-awards-input class="pa-bar">
+        <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+          <div class="flex min-w-0 items-center gap-3">
+            <span class="hidden gap-1 sm:flex" aria-hidden="true">
+              {awards.categories.map((c) => <span class="pa-pip" data-pip={c.id}></span>)}
+            </span>
+            <span data-filled class="truncate text-sm text-slate-600" aria-live="polite">{l.filled.replace('{n}', '0')}</span>
+          </div>
+          <button type="submit" data-submit disabled class="btn-primary shrink-0 disabled:cursor-not-allowed disabled:opacity-50">{l.submit}</button>
+        </div>
+      </div>
+      <p data-message role="alert" tabindex="-1" class="mx-auto mt-4 hidden max-w-6xl rounded px-3 py-2 text-sm font-semibold"></p>
+    </form>
+
+    <div data-awards-success class="pa-success hidden" tabindex="-1">
+      <svg class="pa-goal" viewBox="0 0 200 90" aria-hidden="true">
+        <path d="M130 18h52v58h-52" fill="none" stroke="#c8102e" stroke-width="4" stroke-linejoin="round" />
+        <path d="M136 24h40v46h-40z" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4" />
+        <path d="M136 36h40M136 48h40M136 60h40M148 24v46M160 24v46" stroke="#cbd5e1" stroke-width="1" />
+        <g class="pa-goal-puck"><ellipse cx="20" cy="66" rx="14" ry="5" fill="#111" /><rect x="6" y="60" width="28" height="6" fill="#111" /><ellipse cx="20" cy="60" rx="14" ry="5" fill="#2b313c" /></g>
+      </svg>
+      <p class="mt-4 text-sm font-semibold text-brand">{l.successEyebrow}</p>
+      <h3 class="mt-1 text-3xl font-extrabold text-navy sm:text-4xl">{l.successTitle}</h3>
+      <p class="mt-3 text-slate-600">{l.successBody}</p>
+      <button type="button" data-again class="btn-outline mt-6">{l.again}</button>
+    </div>
+  </section>
+
+  <PuckAwardsHallOfFame lang={lang} />
+</div>
+
+<canvas data-confetti class="pointer-events-none fixed inset-0 z-50 hidden h-full w-full" aria-hidden="true"></canvas>
+
+<script>
+  import { launchConfetti } from '../scripts/puck-awards-confetti';
+
+  interface Status {
+    open: boolean;
+    counts: Record<string, number>;
+    total: number;
+    ticket: string | null;
+  }
+
+  const form = document.querySelector<HTMLFormElement>('[data-awards-form]');
+  const success = document.querySelector<HTMLElement>('[data-awards-success]');
+  if (form && success) {
+    const d = form.dataset;
+    const btn = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const msg = form.querySelector<HTMLElement>('[data-message]')!;
+    const counter = form.querySelector<HTMLElement>('[data-filled]')!;
+    const items = Array.from(form.querySelectorAll<HTMLElement>('[data-category]'));
+    const label = btn.textContent ?? '';
+    const numberFormat = new Intl.NumberFormat(d.lang === 'en' ? 'en-GB' : 'nb-NO');
+    let ticket: string | null = null;
+    let lastCounts: Record<string, number> = {};
+
+    const setOpenState = (open: boolean) => {
+      const dot = document.querySelector<HTMLElement>('[data-status-dot]');
+      const text = document.querySelector<HTMLElement>('[data-status-text]');
+      if (dot) dot.className = `inline-block size-2 shrink-0 rounded-full ${open ? 'bg-green-400 pa-live' : 'bg-white/40'}`;
+      if (text) text.textContent = open ? d.openText ?? '' : d.closedText ?? '';
+      form.querySelectorAll<HTMLElement>('[data-awards-input]').forEach((el) => el.toggleAttribute('hidden', !open));
+      document.querySelector('[data-awards-closed]')?.classList.toggle('hidden', open);
+      btn.disabled = !open;
+    };
+
+    /** Animate a number from its current value to the new one. */
+    const tick = (el: HTMLElement, to: number, render: (n: number) => string) => {
+      const from = Number(el.dataset.value ?? to);
+      el.dataset.value = String(to);
+      if (from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        el.textContent = render(to);
+        return;
+      }
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / 700);
+        el.textContent = render(Math.round(from + (to - from) * (1 - (1 - t) ** 3)));
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+
+    const showCounts = (counts: Record<string, number>, bump = false) => {
+      lastCounts = counts;
+      let sum = 0;
+      for (const [id, n] of Object.entries(counts)) {
+        sum += n;
+        const el = form.querySelector<HTMLElement>(`[data-count="${id}"]`);
+        if (!el) continue;
+        tick(el, n, (v) => `${numberFormat.format(v)} ${v === 1 ? d.countOne : d.countMany}`);
+        if (bump) el.closest('p')?.classList.add('pa-bump');
+      }
+      const total = document.querySelector<HTMLElement>('[data-total]');
+      if (total) tick(total, sum, (v) => numberFormat.format(v));
+    };
+
+    const loadStatus = async () => {
+      try {
+        const res = await fetch('/api/awards/status', { headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(String(res.status));
+        const status = (await res.json()) as Status;
+        ticket = status.ticket;
+        showCounts(status.counts);
+        setOpenState(status.open);
+      } catch {
+        setOpenState(false);
+        document.querySelector('[data-awards-closed]')?.classList.add('hidden');
+        document.querySelector('[data-awards-error]')?.classList.remove('hidden');
+        const text = document.querySelector<HTMLElement>('[data-status-text]');
+        if (text) text.textContent = '–';
+      }
+    };
+
+    const showMessage = (text: string) => {
+      msg.textContent = text;
+      msg.className = 'mx-auto mt-4 max-w-6xl rounded bg-red-50 px-3 py-2 text-sm font-semibold text-brand-dark';
+      msg.focus();
+    };
+
+    const collect = () => {
+      const nominations: Record<string, { nominee: string; reason: string }> = {};
+      for (const item of items) {
+        const id = item.dataset.category!;
+        const nominee = item.querySelector<HTMLInputElement>('input')?.value.trim() ?? '';
+        const reason = item.querySelector<HTMLTextAreaElement>('textarea')?.value.trim() ?? '';
+        item.querySelector('[data-marker]')?.toggleAttribute('data-filled', nominee !== '');
+        form.querySelector(`[data-pip="${id}"]`)?.toggleAttribute('data-filled', nominee !== '');
+        if (nominee || reason) nominations[id] = { nominee, reason };
+      }
+      return nominations;
+    };
+
+    const refreshCount = () => {
+      const filled = Object.values(collect()).filter((n) => n.nominee).length;
+      counter.textContent = (d.filledTemplate ?? '{n}').replace('{n}', String(filled));
+    };
+    form.addEventListener('input', refreshCount);
+
+    // "Enter" in a nominee field jumps to the next puck instead of submitting.
+    form.addEventListener('keydown', (event) => {
+      const target = event.target as HTMLElement;
+      if (event.key !== 'Enter' || !(target instanceof HTMLInputElement) || !target.name.endsWith('.nominee')) return;
+      event.preventDefault();
+      const index = items.findIndex((item) => item.contains(target));
+      const next = items[index + 1]?.querySelector<HTMLInputElement>('input');
+      (next ?? form.querySelector<HTMLInputElement>('[name="nominator"]'))?.focus();
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const nominations = collect();
+      if (!Object.values(nominations).some((n) => n.nominee)) {
+        showMessage(d.emptyError ?? '');
+        items[0]?.querySelector<HTMLInputElement>('input')?.focus();
+        return;
+      }
+      msg.className = 'hidden';
+      btn.disabled = true;
+      btn.textContent = d.sending ?? label;
+      btn.setAttribute('aria-busy', 'true');
+      try {
+        const res = await fetch('/api/awards/nominations', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nominations,
+            nominator: form.querySelector<HTMLInputElement>('[name="nominator"]')?.value ?? '',
+            website: form.querySelector<HTMLInputElement>('[name="website"]')?.value ?? '',
+            ticket,
+          }),
+        });
+        const body = (await res.json().catch(() => ({}))) as { error?: string; counts?: Record<string, number> };
+        if (res.ok) {
+          const rect = btn.getBoundingClientRect();
+          form.reset();
+          refreshCount();
+          form.classList.add('hidden');
+          success.classList.remove('hidden');
+          success.focus({ preventScroll: true });
+          success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          launchConfetti(
+            document.querySelector<HTMLCanvasElement>('[data-confetti]')!,
+            rect.left + rect.width / 2,
+            rect.top,
+          );
+          if (body.counts) showCounts(body.counts, true);
+          void loadStatus(); // fresh ticket for "nominate more"
+        } else {
+          showMessage(body.error ?? d.genericError ?? '');
+        }
+      } catch {
+        showMessage(d.networkError ?? '');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = label;
+        btn.removeAttribute('aria-busy');
+      }
+    });
+
+    success.querySelector('[data-again]')?.addEventListener('click', () => {
+      success.classList.add('hidden');
+      form.classList.remove('hidden');
+      showCounts(lastCounts);
+      form.querySelectorAll('.pa-bump').forEach((el) => el.classList.remove('pa-bump'));
+      items[0]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      items[0]?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
+    });
+
+    refreshCount();
+    void loadStatus();
+  }
+</script>
+
+<style is:global>
+  .pa-stage {
+    background: #070f20;
+  }
+  .pa-spot {
+    position: absolute;
+    z-index: -1;
+    border-radius: 9999px;
+    filter: blur(60px);
+    pointer-events: none;
+  }
+  .pa-spot-a {
+    inset: -30% auto auto 45%;
+    width: 38rem;
+    height: 38rem;
+    background: radial-gradient(closest-side, rgb(200 16 46 / 0.45), transparent);
+  }
+  .pa-spot-b {
+    inset: auto auto -40% -10%;
+    width: 34rem;
+    height: 34rem;
+    background: radial-gradient(closest-side, rgb(14 42 87 / 0.9), transparent);
+  }
+  .pa-title {
+    font-size: clamp(3.5rem, 13vw, 7.5rem);
+  }
+  .pa-year {
+    color: transparent;
+    -webkit-text-stroke: 2px var(--color-brand);
+  }
+  .pa-cta {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.375rem;
+    background: #fff;
+    padding: 0.625rem 1.25rem;
+    font-weight: 700;
+    color: var(--color-navy);
+    transition: transform 0.15s ease;
+  }
+  .pa-cta:hover {
+    transform: translateY(-1px);
+  }
+  .pa-cta::after {
+    content: '↓';
+  }
+  .pa-trophy-wrap {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+  }
+  .pa-trophy {
+    width: min(70vw, 18rem);
+    height: auto;
+    overflow: visible;
+  }
+  .pa-puck {
+    transform-origin: 120px 87px;
+    animation: pa-float 5s ease-in-out infinite;
+  }
+  .pa-spark {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pa-twinkle 2.4s ease-in-out infinite;
+  }
+  .pa-spark.s2 { animation-delay: 0.8s; }
+  .pa-spark.s3 { animation-delay: 1.6s; }
+  .pa-total {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .pa-total-n {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .pa-total-label {
+    font-size: 0.875rem;
+    color: rgb(255 255 255 / 0.7);
+  }
+  .pa-live {
+    box-shadow: 0 0 0 0 rgb(74 222 128 / 0.7);
+    animation: pa-pulse 2s infinite;
+  }
+
+  .pa-disc {
+    position: relative;
+    display: flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-top: 0.125rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 35% 30%, #3b4252, #0b0d12 70%);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+    outline: 3px solid #e2e8f0;
+    outline-offset: 3px;
+    transition: outline-color 0.2s, background 0.2s, transform 0.25s;
+  }
+  @media (min-width: 768px) {
+    .pa-disc {
+      width: 3.5rem;
+      height: 3.5rem;
+      margin-top: 0;
+    }
+  }
+  .pa-disc-check {
+    position: absolute;
+    width: 1.5rem;
+    opacity: 0;
+    transform: scale(0.4);
+    transition: opacity 0.2s, transform 0.25s;
+  }
+  .pa-disc[data-filled] {
+    outline-color: var(--color-brand);
+    background: radial-gradient(circle at 35% 30%, #e0324e, var(--color-brand-dark) 70%);
+    transform: rotate(-8deg);
+  }
+  .pa-disc[data-filled] .pa-disc-n { opacity: 0; }
+  .pa-disc[data-filled] .pa-disc-check { opacity: 1; transform: scale(1); }
+
+  .pa-input {
+    border-radius: 0.375rem;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    padding: 0.625rem 0.75rem;
+    font-weight: 400;
+    font-size: 16px; /* no iOS zoom */
+    color: #1e293b;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .pa-input:focus {
+    outline: none;
+    border-color: var(--color-navy);
+    box-shadow: 0 0 0 3px rgb(14 42 87 / 0.15);
+  }
+
+  .pa-hp {
+    position: absolute !important;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .pa-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    margin-inline: calc(50% - 50vw);
+    border-top: 1px solid #e2e8f0;
+    background: rgb(255 255 255 / 0.96);
+    backdrop-filter: blur(8px);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .pa-bar[hidden],
+  [data-awards-input][hidden] {
+    display: none;
+  }
+  .pa-pip {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 9999px;
+    background: #e2e8f0;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .pa-pip[data-filled] {
+    background: var(--color-brand);
+    transform: scale(1.15);
+  }
+
+  .pa-bump {
+    animation: pa-bump 0.6s ease;
+    color: var(--color-brand);
+  }
+
+  .pa-success {
+    display: grid;
+    justify-items: center;
+    padding: 3.5rem 0 4rem;
+    text-align: center;
+    outline: none;
+  }
+  .pa-success.hidden { display: none; }
+  .pa-goal {
+    width: 14rem;
+  }
+  .pa-goal-puck {
+    animation: pa-shot 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  }
+
+  @keyframes pa-float {
+    0%, 100% { transform: translateY(0) rotate(-6deg); }
+    50% { transform: translateY(-10px) rotate(-3deg); }
+  }
+  @keyframes pa-twinkle {
+    0%, 100% { opacity: 0.15; transform: scale(0.6); }
+    50% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes pa-pulse {
+    70% { box-shadow: 0 0 0 8px rgb(74 222 128 / 0); }
+    100% { box-shadow: 0 0 0 0 rgb(74 222 128 / 0); }
+  }
+  @keyframes pa-bump {
+    30% { transform: scale(1.08); }
+  }
+  @keyframes pa-shot {
+    from { transform: translate(0, 0); }
+    to { transform: translate(134px, -14px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pa-puck, .pa-spark, .pa-live, .pa-bump, .pa-goal-puck { animation: none; }
+    .pa-goal-puck { transform: translate(134px, -14px); }
+  }
+</style>

@@ -101,6 +101,12 @@ functions/               # Cloudflare Pages Functions (TypeScript):
   api/admin/registrations.json.ts # GET full rows for the protected portal
   api/admin/registration-open.ts  # POST open/close registration — commits
                                   # frontmatter via GitHub API (GITHUB_TOKEN)
+  api/awards/status.ts            # GET Puck Awards open state + COUNT per
+                                  # category (never names) + fill-time ticket
+  api/awards/nominations.ts       # POST nomination (honeypot, ticket, per-IP limit)
+  api/awards/admin/*              # password-protected (AWARDS_ADMIN_PASSWORD,
+                                  # NOT Cloudflare Access): session, results,
+                                  # nominations.csv, settings (open switch)
 migrations/              # ordered D1 schema migrations (apply all pending)
 wrangler.toml            # real production D1 binding (ID is public, not secret)
 .dev.vars.example        # local env template (Cloudflare TEST keys are safe)
@@ -256,6 +262,24 @@ can see them; duplicate relative paths across the two source roots fail builds.
   `src/data/registrations-snapshot.json` — do NOT re-add it to the Markdown
   body (the Wix duplicate table + registration widget markup was removed in
   Phase 2).
+
+## Puck Awards
+
+`/puck-awards/` (+ `/en/puck-awards/`) replaces the old Google Form. Year,
+deadline (`nominationsClose`, inclusive, Oslo time), the default open flag and
+the category texts (verbatim from the form) live in `src/data/puck-awards.json`;
+past winners (from Puckwiki) in `src/data/puck-awards-hall-of-fame.json`.
+Nominations go to D1 (`migrations/0009_award_nominations.sql`) and are never
+shown publicly: the public page only gets a count per category. The results
+page `/puck-awards/resultater/` (noindex, not in the sitemap) logs in with the
+`AWARDS_ADMIN_PASSWORD` secret, shows tallies, exports CSV and flips the
+open/closed switch (stored in `award_settings`, effective immediately; the
+deadline still closes it). Spam protection is deliberately light: honeypot
+field, an HMAC-signed ticket enforcing a 4 s minimum fill time, and generous
+per-IP limits (`RATE_LIMITS` in `functions/lib/puck-awards.ts`) so a whole
+banquet hall on one wifi gets through. For a new year: bump `year`,
+`nominationsClose` and `eventSlug`, and add last year's winners to the
+hall-of-fame file.
 
 ## How to add a news post
 

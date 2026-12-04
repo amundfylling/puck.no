@@ -22,3 +22,8 @@ TURNSTILE_HOSTNAMES=localhost,127.0.0.1
 # the admin portal's open/close-registration button commits the frontmatter
 # change via the GitHub API. Without it the endpoint returns 503.
 # GITHUB_TOKEN=ghp_...
+
+# Required for Puck Awards (/puck-awards/ and /puck-awards/resultater/):
+# the results-page password. It also signs the form's fill-time tickets and
+# the login session, so the public form returns 503 without it. Min. 8 chars.
+AWARDS_ADMIN_PASSWORD=local-dev-password

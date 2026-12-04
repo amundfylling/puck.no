@@ -1,0 +1,258 @@
+---
+/**
+ * /puck-awards/resultater/ — password-protected Puck Awards results.
+ * The page itself is a static shell; every name comes from
+ * /api/awards/admin/* after logging in with AWARDS_ADMIN_PASSWORD.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import awards from '../../data/puck-awards.json';
+---
+
+<BaseLayout
+  lang="no"
+  title={`Puck Awards ${awards.year} – resultater`}
+  description="Resultater for Puck Awards (passordbeskyttet)."
+  canonicalPath="/puck-awards/resultater"
+  noUrl="/puck-awards/resultater"
+  noindex
+>
+  <div class="mx-auto max-w-5xl px-4 py-10 sm:py-14">
+    <p class="text-sm font-semibold text-slate-500"><a href="/puck-awards/" class="hover:text-navy">Puck Awards</a> / Resultater</p>
+    <h1 class="mt-2 text-4xl font-extrabold text-navy sm:text-5xl">Resultater {awards.year}</h1>
+
+    <p data-r-loading class="mt-8 text-slate-500">Laster…</p>
+
+    <form data-r-login class="mt-8 hidden max-w-sm gap-4" novalidate>
+      <p class="text-slate-600">Denne siden er passordbeskyttet. Nominasjonene vises aldri offentlig.</p>
+      <label class="grid gap-1 text-sm font-semibold text-navy">
+        <span>Passord</span>
+        <input name="password" type="password" autocomplete="current-password" required class="rounded border border-slate-300 px-3 py-2 text-base font-normal" />
+      </label>
+      <button type="submit" class="btn-primary justify-self-start">Logg inn</button>
+      <p data-r-login-error role="alert" class="hidden text-sm font-semibold text-brand"></p>
+    </form>
+
+    <div data-r-app class="hidden">
+      <div class="mt-8 grid gap-6 border-y border-slate-200 py-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+        <div class="grid gap-3">
+          <label class="flex items-center gap-3">
+            <button type="button" role="switch" aria-checked="false" data-r-switch class="pa-switch"></button>
+            <span class="font-semibold text-navy">Ta imot nominasjoner</span>
+          </label>
+          <p class="flex items-center gap-2 text-sm text-slate-600">
+            <span data-r-dot class="inline-block size-2 rounded-full bg-slate-400" aria-hidden="true"></span>
+            <span data-r-state></span>
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+          <a href="/api/awards/admin/nominations.csv" class="btn-outline" download>Last ned CSV</a>
+          <button type="button" data-r-logout class="text-sm font-semibold text-slate-600 underline underline-offset-2 hover:text-navy">Logg ut</button>
+        </div>
+      </div>
+
+      <dl class="mt-6 flex flex-wrap gap-x-10 gap-y-2 text-sm">
+        <div class="flex items-baseline gap-2"><dt class="text-slate-500">Nominasjoner</dt><dd data-r-total class="font-display text-2xl font-extrabold text-navy">0</dd></div>
+        <div class="flex items-baseline gap-2"><dt class="text-slate-500">Innsendinger</dt><dd data-r-subs class="font-display text-2xl font-extrabold text-navy">0</dd></div>
+      </dl>
+
+      <p class="mt-4 text-sm text-slate-500">Like navn slås sammen uavhengig av store og små bokstaver. Sjekk lista for ulike stavemåter av samme person.</p>
+
+      <div data-r-cats class="mt-6 divide-y divide-slate-200 border-y border-slate-200"></div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  interface Tally { name: string; count: number; spellings: string[] }
+  interface Nom { id: number; nominee: string; reason: string | null; nominator: string | null; createdAt: string }
+  interface Category { id: string; name: string; total: number; tally: Tally[]; nominations: Nom[] }
+  interface Results {
+    closes: string;
+    switchOpen: boolean;
+    deadlinePassed: boolean;
+    open: boolean;
+    total: number;
+    submissions: number;
+    categories: Category[];
+  }
+
+  const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+  const loading = $('[data-r-loading]');
+  const login = $<HTMLFormElement>('[data-r-login]');
+  const loginError = $('[data-r-login-error]');
+  const app = $('[data-r-app]');
+  const sw = $<HTMLButtonElement>('[data-r-switch]');
+  const closeDate = (iso: string) =>
+    new Intl.DateTimeFormat('nb-NO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+      .format(new Date(`${iso}T12:00:00Z`));
+  const time = (sqlUtc: string) =>
+    new Intl.DateTimeFormat('nb-NO', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Oslo' })
+      .format(new Date(`${sqlUtc.replace(' ', 'T')}Z`));
+
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text?: string) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function show(which: 'loading' | 'login' | 'app') {
+    loading.classList.toggle('hidden', which !== 'loading');
+    login.classList.toggle('hidden', which !== 'login');
+    login.classList.toggle('grid', which === 'login');
+    app.classList.toggle('hidden', which !== 'app');
+  }
+
+  function renderState(data: Pick<Results, 'switchOpen' | 'deadlinePassed' | 'open' | 'closes'>) {
+    sw.setAttribute('aria-checked', String(data.switchOpen));
+    $('[data-r-dot]').className = `inline-block size-2 rounded-full ${data.open ? 'bg-green-600' : 'bg-slate-400'}`;
+    $('[data-r-state]').textContent = data.open
+      ? `Åpen til og med ${closeDate(data.closes)}.`
+      : data.deadlinePassed
+        ? `Stengt: fristen (${closeDate(data.closes)}) har gått ut. Endre nominationsClose i src/data/puck-awards.json for å forlenge.`
+        : 'Stengt. Skjemaet på puck.no/puck-awards tar ikke imot nominasjoner.';
+  }
+
+  function render(data: Results) {
+    renderState(data);
+    $('[data-r-total]').textContent = String(data.total);
+    $('[data-r-subs]').textContent = String(data.submissions);
+    const root = $('[data-r-cats]');
+    root.replaceChildren();
+    for (const cat of data.categories) {
+      const section = el('section', 'grid gap-4 py-8 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-8');
+      const head = el('div');
+      head.append(el('h2', 'text-2xl font-bold text-navy', cat.name));
+      head.append(el('p', 'mt-1 text-sm text-slate-500', `${cat.total} ${cat.total === 1 ? 'nominasjon' : 'nominasjoner'}`));
+      section.append(head);
+
+      const body = el('div', 'min-w-0');
+      if (!cat.tally.length) {
+        body.append(el('p', 'text-sm text-slate-500', 'Ingen nominasjoner ennå.'));
+      } else {
+        const max = cat.tally[0].count;
+        const list = el('ol', 'grid gap-2');
+        cat.tally.forEach((t, i) => {
+          const row = el('li', 'grid grid-cols-[minmax(0,1fr)_2.5rem] items-center gap-3');
+          const left = el('div', 'min-w-0');
+          const name = el('p', `truncate text-sm ${i === 0 ? 'font-bold text-navy' : 'font-semibold text-slate-800'}`, t.name);
+          if (t.spellings.length > 1) name.title = t.spellings.join(' · ');
+          const bar = el('div', 'mt-1 h-2 rounded-full bg-slate-100');
+          const fill = el('div', `h-2 rounded-full ${i === 0 ? 'bg-brand' : 'bg-navy/60'}`);
+          fill.style.width = `${Math.max(4, (t.count / max) * 100)}%`;
+          bar.append(fill);
+          left.append(name, bar);
+          row.append(left, el('span', 'text-right font-display text-lg font-bold tabular-nums text-navy', String(t.count)));
+          list.append(row);
+        });
+        body.append(list);
+
+        const details = el('details', 'mt-5');
+        details.append(el('summary', 'cursor-pointer text-sm font-semibold text-brand', `Vis alle nominasjoner og begrunnelser (${cat.total})`));
+        const all = el('ul', 'mt-3 divide-y divide-slate-200 border-y border-slate-200');
+        for (const n of cat.nominations) {
+          const item = el('li', 'py-3 text-sm');
+          const top = el('p', 'flex flex-wrap items-baseline justify-between gap-x-4');
+          top.append(el('span', 'font-semibold text-navy', n.nominee), el('span', 'text-xs text-slate-500', `${n.nominator ? `${n.nominator} · ` : ''}${time(n.createdAt)}`));
+          item.append(top);
+          if (n.reason) item.append(el('p', 'mt-1 whitespace-pre-line text-slate-600', n.reason));
+          all.append(item);
+        }
+        details.append(all);
+        body.append(details);
+      }
+      section.append(body);
+      root.append(section);
+    }
+  }
+
+  async function load() {
+    const res = await fetch('/api/awards/admin/results', { headers: { Accept: 'application/json' } });
+    if (res.status === 401) return show('login');
+    if (!res.ok) {
+      const body = (await res.json().catch(() => ({}))) as { error?: string };
+      loading.textContent = body.error ?? 'Noe gikk galt.';
+      return show('loading');
+    }
+    render((await res.json()) as Results);
+    show('app');
+  }
+
+  login.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    loginError.classList.add('hidden');
+    const password = (login.elements.namedItem('password') as HTMLInputElement).value;
+    const res = await fetch('/api/awards/admin/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password }),
+    });
+    if (res.ok) {
+      login.reset();
+      await load();
+    } else {
+      const body = (await res.json().catch(() => ({}))) as { error?: string };
+      loginError.textContent = body.error ?? 'Noe gikk galt.';
+      loginError.classList.remove('hidden');
+    }
+  });
+
+  sw.addEventListener('click', async () => {
+    const next = sw.getAttribute('aria-checked') !== 'true';
+    sw.disabled = true;
+    try {
+      const res = await fetch('/api/awards/admin/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ open: next }),
+      });
+      if (res.status === 401) return show('login');
+      await load();
+    } finally {
+      sw.disabled = false;
+    }
+  });
+
+  $('[data-r-logout]').addEventListener('click', async () => {
+    await fetch('/api/awards/admin/session', { method: 'DELETE' });
+    show('login');
+  });
+
+  load().catch(() => {
+    loading.textContent = 'Fikk ikke kontakt med serveren.';
+  });
+</script>
+
+<style is:global>
+  .pa-switch {
+    position: relative;
+    width: 3.25rem;
+    height: 2rem;
+    min-height: 2rem;
+    min-width: 3.25rem;
+    border-radius: 9999px;
+    background: #cbd5e1;
+    transition: background 0.2s;
+  }
+  .pa-switch::after {
+    content: '';
+    position: absolute;
+    top: 0.25rem;
+    left: 0.25rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    background: #fff;
+    transition: transform 0.2s;
+  }
+  .pa-switch[aria-checked='true'] {
+    background: #16a34a;
+  }
+  .pa-switch[aria-checked='true']::after {
+    transform: translateX(1.25rem);
+  }
+  .pa-switch:focus-visible {
+    outline: 3px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+</style>
