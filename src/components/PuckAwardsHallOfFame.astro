@@ -1,0 +1,127 @@
+---
+/**
+ * Puck Awards hall of fame: past winners from Puckwiki
+ * (src/data/puck-awards-hall-of-fame.json), newest first.
+ */
+import hof from '../data/puck-awards-hall-of-fame.json';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const en = lang === 'en';
+
+type Winner = { category: string; winner: string | null; note?: string };
+const years = hof.years as { year: number; winners: Winner[] }[];
+const first = years[years.length - 1].year;
+const last = years[0].year;
+
+// Most pucks won (exact name matches; shared wins count for the whole entry).
+const tally = new Map<string, number>();
+for (const y of years) for (const w of y.winners) if (w.winner) tally.set(w.winner, (tally.get(w.winner) ?? 0) + 1);
+const leaders = [...tally.entries()]
+  .filter(([, n]) => n >= 3)
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'nb'));
+
+const VISIBLE = 4;
+const notes = years.flatMap((y) => y.winners.filter((w) => w.note).map((w) => ({ year: y.year, ...w })));
+
+const l = en
+  ? {
+      title: 'Hall of fame',
+      intro: `Every Puck Awards winner from ${first} to ${last}. Up to and including 2008 the awards covered a whole calendar year.`,
+      leaders: 'Most pucks',
+      pucks: (n: number) => `${n} pucks`,
+      winners: (y: number) => `Winners ${y}`,
+      unknown: 'Unknown',
+      more: `Show ${first}–${years[VISIBLE].year}`,
+      source: 'Source: Puckwiki',
+      shared: 'Shared win: equal votes, and when the puck was flipped to decide, it landed on its edge.',
+    }
+  : {
+      title: 'Hall of fame',
+      intro: `Alle vinnerne av Puck Awards fra ${first} til ${last}. ${hof.note.replace(/^Vinnere fra Puckwiki\. /, '')}`,
+      leaders: 'Flest pucker',
+      pucks: (n: number) => `${n} pucker`,
+      winners: (y: number) => `Vinnere ${y}`,
+      unknown: 'Ukjent',
+      more: `Vis ${first}–${years[VISIBLE].year}`,
+      source: 'Kilde: Puckwiki',
+      shared: '',
+    };
+---
+
+<section id="hall-of-fame" aria-labelledby="hof-heading" class="mt-12 scroll-mt-24 border-t border-slate-200 pt-10 sm:mt-16">
+  <div class="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
+    <div class="min-w-0">
+      <h2 id="hof-heading" class="text-2xl font-bold text-navy sm:text-3xl">{l.title}</h2>
+      <p class="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600">{l.intro}</p>
+
+      <ol class="mt-8 divide-y divide-slate-200 border-y border-slate-200">
+        {years.slice(0, VISIBLE).map((y) => (
+          <li class="grid gap-3 py-6 sm:grid-cols-[6rem_minmax(0,1fr)] sm:gap-6">
+            <h3 class="font-display text-2xl font-extrabold text-navy"><span class="sr-only">{l.winners(y.year)}</span><span aria-hidden="true">{y.year}</span></h3>
+            <dl class="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
+              {y.winners.map((w) => (
+                <div>
+                  <dt class="font-medium text-slate-600">{w.category}</dt>
+                  <dd class:list={['font-semibold', w.winner ? 'text-navy' : 'text-slate-500']}>{w.winner ?? l.unknown}{w.note && <sup class="text-brand">*</sup>}</dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        ))}
+      </ol>
+
+      <details class="group border-b border-slate-200">
+        <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 py-3 text-sm font-semibold text-brand hover:underline">
+          <span class="transition-transform group-open:rotate-90" aria-hidden="true">›</span>
+          {l.more}
+        </summary>
+        <ol class="divide-y divide-slate-200 border-t border-slate-200">
+          {years.slice(VISIBLE).map((y) => (
+            <li class="grid gap-3 py-6 sm:grid-cols-[6rem_minmax(0,1fr)] sm:gap-6">
+              <h3 class="font-display text-2xl font-extrabold text-navy"><span class="sr-only">{l.winners(y.year)}</span><span aria-hidden="true">{y.year}</span></h3>
+              <dl class="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
+                {y.winners.map((w) => (
+                  <div>
+                    <dt class="font-medium text-slate-600">{w.category}</dt>
+                    <dd class:list={['font-semibold', w.winner ? 'text-navy' : 'text-slate-500']}>{w.winner ?? l.unknown}{w.note && <sup class="text-brand">*</sup>}</dd>
+                  </div>
+                ))}
+              </dl>
+            </li>
+          ))}
+        </ol>
+      </details>
+
+      <div class="mt-4 grid gap-1 text-xs text-slate-600">
+        {notes.map((n) => (
+          <p><span class="text-brand">*</span> {n.year}, {n.category}: {en ? l.shared : n.note}</p>
+        ))}
+        <p><a href={hof.source} class="text-brand no-underline hover:underline">{l.source}</a></p>
+      </div>
+    </div>
+
+    <aside class="min-w-0 lg:border-l lg:border-slate-200 lg:pl-8">
+      <h3 class="text-sm font-semibold text-navy">{l.leaders}</h3>
+      <ol class="mt-2 border-t border-slate-200 text-sm">
+        {leaders.map(([name, n], i) => (
+          <li class="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-2 border-b border-slate-200 py-2.5">
+            <span class="tabular-nums text-slate-500">{i + 1}</span>
+            <span class="truncate font-semibold text-navy">{name}</span>
+            <span class="tabular-nums text-slate-600"><span aria-hidden="true">{n}</span><span class="sr-only">{l.pucks(n)}</span></span>
+          </li>
+        ))}
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<style is:global>
+  #hall-of-fame summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

@@ -33,7 +33,10 @@ function buildNavItems(lang: Lang): NavItem[] {
             href: 'https://stiga.trefik.cz/ithf/ranking/index.aspx',
             external: true,
           },
+          { label: 'H2H statistics', href: 'https://h2h.puck.no/', external: true },
+          { label: 'Tournament results', href: 'https://table-hockey.eu/', external: true },
           { label: 'WORLD CHAMPIONSHIP 2027 QUALIFICATION', href: p('/kvalifisering-mesterskap') },
+          { label: 'Medal table and streaks', href: p('/adelskalender') },
         ],
       },
       { label: 'GALLERIES', href: p('/bilder') },
@@ -43,6 +46,7 @@ function buildNavItems(lang: Lang): NavItem[] {
         children: [
           { label: 'About us', href: p('/om-oss') },
           { label: 'Annual meeting minutes', href: p('/årsmøter') },
+          { label: 'Puck Awards', href: p('/puck-awards') },
         ],
       },
     ];
@@ -69,7 +73,10 @@ function buildNavItems(lang: Lang): NavItem[] {
           href: 'https://stiga.trefik.cz/ithf/ranking/index.aspx',
           external: true,
         },
+        { label: 'H2H-statistikk', href: 'https://h2h.puck.no/', external: true },
+        { label: 'Turneringsresultater', href: 'https://table-hockey.eu/', external: true },
         { label: 'Kvalifisering VM 2027', href: '/kvalifisering-mesterskap' },
+        { label: 'Adelskalender og statistikk', href: '/adelskalender' },
       ],
     },
     { label: 'BILDER', href: '/bilder' },
@@ -79,6 +86,7 @@ function buildNavItems(lang: Lang): NavItem[] {
       children: [
         { label: 'Om oss', href: '/om-oss' },
         { label: 'Referat fra årsmøter', href: '/årsmøter' },
+        { label: 'Puck Awards', href: '/puck-awards' },
       ],
     },
   ];
@@ -106,7 +114,6 @@ export const ui = {
   openMenu: { no: 'Åpne meny', en: 'Open menu' },
   closeMenu: { no: 'Lukk meny', en: 'Close menu' },
   languageSwitcher: { no: 'Velg språk', en: 'Choose language' },
-  readMore: { no: 'Les mer', en: 'Read more' },
   latestNews: { no: 'Siste nytt', en: 'Latest news' },
   allNews: { no: 'Alle nyheter', en: 'All news' },
   nextTournament: { no: 'Terminliste', en: 'Tournament schedule' },
@@ -135,10 +142,6 @@ export const ui = {
   country: { no: 'Land', en: 'Country' },
   wr: { no: 'WR', en: 'WR' },
   registerPlayer: { no: 'Registrer spiller', en: 'Register player' },
-  registrationPlaceholder: {
-    no: 'Påmeldingsskjema kommer her (fase 3).',
-    en: 'Registration form will be placed here (phase 3).',
-  },
   openDocument: { no: 'Åpne dokument', en: 'Open document' },
   opensInNewTab: { no: '(åpnes i ny fane)', en: '(opens in new tab)' },
   categories: { no: 'Kategorier', en: 'Categories' },
@@ -183,7 +186,7 @@ export function t(lang: Lang, key: UiKey): string {
 }
 
 /**
- * Blog post slug pairs (NO slug -> EN slug) for the two translated posts.
+ * Blog post slug pairs (NO slug -> EN slug) for translated posts.
  * Used for the language switcher and hreflang.
  */
 export const postMirrorsNoToEn: Record<string, string> = {
@@ -217,6 +220,7 @@ export const postMirrorsNoToEn: Record<string, string> = {
   'adventskalender-2024-resultater': 'advent-calendar-2024-results',
   'caics-suveren-i-trondheim-open': 'caics-dominant-in-trondheim-open',
   'forhåndstips-norway-open-2026': 'predictions-norway-open-2026',
+  'forhåndstips-krohnengen-open-2026': 'predictions-krohnengen-open-2026',
   'forhåndstips-jæren-open-2025': 'predictions-jæren-open-2025',
   'forhåndtips-krohnengen-open-2024': 'predictions-krohnengen-open-2024',
   'hvem-kan-utfordre-magnus-i-årets-nm': 'who-can-challenge-magnus-in-this-years-nm',
