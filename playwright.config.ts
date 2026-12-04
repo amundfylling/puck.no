@@ -10,6 +10,9 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4321',
     trace: 'retain-on-failure',
+    // The site uses smooth scrolling. Newer Chromium (Playwright 1.65) clicks
+    // while that scroll is still moving, so tests run with reduced motion.
+    reducedMotion: 'reduce',
   },
   projects: [
     {
