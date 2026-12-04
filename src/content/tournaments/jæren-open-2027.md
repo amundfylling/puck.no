@@ -6,6 +6,7 @@ location: "Kvernhallen, Kvernaland"
 prices: "300 kr for seniorspillere; 150 kr for juniorspillere; Gratis for spillere under 13 år; Gratis for spillere i sin første sesong"
 playingSystem: null
 status: "upcoming"
+resultsUrl: "https://table-hockey.eu/tournaments/98"
 ---
 ![Jæren Open 2027](/media/images/jæren-open-2025-bae52953.webp)
 

@@ -7,14 +7,14 @@ interface Props {
   entry: Tournament;
   lang: Lang;
   results: Tournament['data']['results'];
+  resultsUrl?: Tournament['data']['resultsUrl'];
   streamUrl: Tournament['data']['streamUrl'];
 }
 
-const { entry, lang, results, streamUrl } = Astro.props;
+const { entry, lang, results, resultsUrl: externalResultsUrl, streamUrl } = Astro.props;
 const status = tournamentDayStatus(entry.data.date) ?? entry.data.status;
-const resultsUrl = results
-  ? `https://th.sportscorpion.com/eng/tournament/id/${results.tournamentId}/`
-  : null;
+const resultsUrl = externalResultsUrl
+  ?? (results ? `https://th.sportscorpion.com/eng/tournament/id/${results.tournamentId}/` : null);
 ---
 
 <header
