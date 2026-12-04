@@ -113,6 +113,7 @@ const jsonLd = {
         entry={entry}
         lang="en"
         results={results}
+        resultsUrl={noMirror?.data.resultsUrl ?? entry.data.resultsUrl}
         streamUrl={noMirror?.data.streamUrl ?? entry.data.streamUrl}
       />
       <TournamentFacts

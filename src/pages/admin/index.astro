@@ -15,7 +15,7 @@ const snapshotCounts = Object.fromEntries(
 const snapshotTotal = Object.values(snapshotCounts).reduce((total, count) => total + count, 0);
 ---
 
-<AdminLayout title="Oversikt | Admin | Bordhockeyforbundet" heading="Oversikt" active="oversikt">
+<AdminLayout title="Oversikt | Admin | Bordhockeyforbundet" heading="Oversikt" description="Påmeldinger, turneringer og innhold på ett sted" active="oversikt">
   <div
     data-dashboard
     data-names={JSON.stringify(names)}
@@ -24,7 +24,7 @@ const snapshotTotal = Object.values(snapshotCounts).reduce((total, count) => tot
     data-snapshot-date={registrations.snapshot_date}
   >
     <!-- Stat cards -->
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 xl:grid-cols-4 dark:border-slate-800 dark:bg-slate-800">
       <StatCard
         value={String(snapshotTotal)}
         valueId="registrations"
@@ -55,7 +55,7 @@ const snapshotTotal = Object.values(snapshotCounts).reduce((total, count) => tot
       />
     </div>
 
-    <div data-dashboard-status class="mt-4 hidden rounded-lg border px-4 py-3 text-sm" role="alert" aria-live="polite">
+    <div data-dashboard-status class="mt-4 hidden rounded-xl border px-4 py-3 text-sm" role="alert" aria-live="polite">
       <div class="flex items-start gap-3">
         <svg class="mt-0.5 h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9" />
@@ -71,25 +71,26 @@ const snapshotTotal = Object.values(snapshotCounts).reduce((total, count) => tot
       </div>
     </div>
 
-    <div class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
+    <div class="mt-10 grid grid-cols-1 gap-10 xl:grid-cols-3 xl:gap-12">
       <!-- Tournament table -->
       <section class="xl:col-span-2" aria-labelledby="tournament-heading">
         <div class="flex items-baseline justify-between gap-3">
-          <h2 id="tournament-heading" class="font-display text-lg font-bold text-navy dark:text-white">Turneringer</h2>
+          <h2 id="tournament-heading" class="font-display text-lg font-bold tracking-tight text-navy sm:text-xl dark:text-white">Turneringer</h2>
           <a href="/admin/pameldinger/" class="inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:text-brand-dark">Alle påmeldinger →</a>
         </div>
-        <div class="scroll-region mt-3 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900" role="region" aria-label="Turneringsoversikt" tabindex="0">
-          <table class="w-full min-w-[48rem] text-sm">
-            <thead>
-              <tr class="border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                <th class="px-4 py-3">Turnering</th>
-                <th class="px-4 py-3">Status</th>
+        <div data-tournament-table class="mt-3 scroll-region border-t border-slate-200 dark:border-slate-800" role="region" aria-label="Turneringsoversikt" tabindex="0">
+          <!-- Below md the rows render as stacked cards (same DOM, so the live-data hooks still find one element per slug). -->
+          <table class="block w-full text-sm md:table md:min-w-[36rem]">
+            <thead class="sr-only md:not-sr-only md:table-header-group">
+              <tr class="border-b border-slate-200 text-left text-xs font-medium text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                <th class="py-3 pr-4">Turnering</th>
+                <th class="hidden px-4 py-3 2xl:table-cell">Status</th>
                 <th class="px-4 py-3">Påmelding</th>
                 <th class="px-4 py-3 text-right">Påmeldte</th>
-                <th class="px-4 py-3 text-right">Handlinger</th>
+                <th class="py-3 pl-4 text-right"><span class="sr-only">Handlinger</span></th>
               </tr>
             </thead>
-            <tbody>
+            <tbody class="block md:table-row-group">
               {
                 views.map(({ entry, status }) => {
                   const slug = entry.data.slug;
@@ -97,27 +98,30 @@ const snapshotTotal = Object.values(snapshotCounts).reduce((total, count) => tot
                   const open = entry.data.registrationOpen !== false;
                   const hasResults = entry.data.results != null;
                   return (
-                    <tr class="border-b border-slate-100 last:border-0 hover:bg-ice/60 dark:border-slate-800/60 dark:hover:bg-slate-800/40">
-                      <td class="px-4 py-3">
-                        <a href={`/admin/pameldinger/?slug=${encodeURIComponent(slug)}`} class="font-semibold text-navy hover:text-brand dark:text-white">
+                    <tr
+                      data-past={status === 'upcoming' ? undefined : ''}
+                      class="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 border-b border-slate-200/70 py-4 last:border-0 md:table-row md:py-0 md:transition-colors md:hover:bg-slate-50 dark:border-slate-800/70 md:dark:hover:bg-slate-900/60"
+                    >
+                      <td class="col-span-2 block md:table-cell md:py-4 md:pr-4">
+                        <a href={`/admin/pameldinger/?slug=${encodeURIComponent(slug)}`} class="font-semibold text-navy transition-colors hover:text-brand dark:text-white">
                           {entry.data.name}
                         </a>
-                        <p class="text-xs text-slate-600 dark:text-slate-400">{entry.data.date}</p>
+                        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{entry.data.date}</p>
                       </td>
-                      <td class="px-4 py-3 whitespace-nowrap">
+                      <td class="hidden whitespace-nowrap 2xl:table-cell 2xl:px-4 2xl:py-4">
                         <span class="inline-flex items-center gap-1.5">
                           <span class:list={['h-2 w-2 rounded-full', status === 'upcoming' ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600']} />
                           <span class="text-slate-600 dark:text-slate-300">{status === 'upcoming' ? 'Kommende' : 'Tidligere'}</span>
                         </span>
                       </td>
-                      <td class="px-4 py-3 whitespace-nowrap">
+                      <td class="block whitespace-nowrap md:table-cell md:px-4 md:py-4">
                         {
                           status === 'upcoming' ? (
                             <button
                               type="button"
                               data-open-toggle={slug}
                               data-open={open ? 'true' : 'false'}
-                              class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 -mx-2 -my-1 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
+                              class="-mx-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 py-1 transition-colors md:-my-1 md:min-h-0 hover:bg-slate-100 dark:hover:bg-slate-800"
                               title={open ? 'Klikk for å stenge påmeldingen' : 'Klikk for å åpne påmeldingen'}
                             >
                               <span
@@ -128,27 +132,27 @@ const snapshotTotal = Object.values(snapshotCounts).reduce((total, count) => tot
                               <svg class="h-3.5 w-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5M7 9l5-5 5 5" /></svg>
                             </button>
                           ) : (
-                            <span class="inline-flex items-center gap-1.5 px-2 py-1 -mx-2 -my-1">
+                            <span class="-mx-2 inline-flex items-center gap-1.5 px-2 py-1 md:-my-1">
                               <span class="h-2 w-2 rounded-full bg-slate-300 dark:bg-slate-600" />
-                              <span class="text-slate-600 dark:text-slate-400">–</span>
+                              <span class="text-slate-500 dark:text-slate-400"><span class="2xl:hidden">Ferdigspilt</span><span class="hidden 2xl:inline">–</span></span>
                             </span>
                           )
                         }
                       </td>
-                      <td class="px-4 py-3 text-right whitespace-nowrap">
+                      <td class="block text-right whitespace-nowrap md:table-cell md:px-4 md:py-4">
                         <span data-count-for={slug} data-count-kind={isTeam ? 'team' : 'player'} class="font-semibold tabular-nums text-navy dark:text-white">
                           {snapshotCounts[slug] ?? 0} {isTeam ? 'lag' : (snapshotCounts[slug] ?? 0) === 1 ? 'spiller' : 'spillere'}
                         </span>
                       </td>
-                      <td class="px-4 py-3 text-right whitespace-nowrap">
-                        <div class="flex flex-col items-end">
-                          <div class="flex items-center justify-end gap-2">
+                      <td class="col-span-2 block whitespace-nowrap md:table-cell md:py-4 md:pl-4 md:text-right">
+                        <div class="flex flex-col items-start md:items-end">
+                          <div class="flex flex-wrap items-center gap-2 md:flex-nowrap md:justify-end">
                             {
                               hasResults && (
                                 <button
                                   type="button"
                                   data-results-sync={slug}
-                                  class="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-slate-300 px-3 py-1 text-xs font-semibold text-navy transition-colors hover:border-slate-400 hover:bg-slate-100 active:bg-slate-200 disabled:cursor-wait disabled:opacity-70 dark:border-slate-700 dark:text-white dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:active:bg-slate-700"
+                                  class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1 text-xs font-semibold text-navy md:min-h-9 transition-colors hover:border-slate-400 hover:bg-slate-100 active:bg-slate-200 disabled:cursor-wait disabled:opacity-70 dark:border-slate-700 dark:text-white dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:active:bg-slate-700"
                                 >
                                   <svg data-results-sync-icon class="h-4 w-4 motion-reduce:animate-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5M4 13a8.1 8.1 0 0 0 15.5 2m.5 5v-5h-5" />
@@ -159,7 +163,7 @@ const snapshotTotal = Object.values(snapshotCounts).reduce((total, count) => tot
                             }
                             <a
                               href={`/api/admin/registrations.csv?slug=${encodeURIComponent(slug)}`}
-                              class="inline-flex min-h-11 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-navy active:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white dark:active:bg-slate-700"
+                              class="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 md:ml-0 md:min-h-9 hover:bg-slate-100 hover:text-navy active:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white dark:active:bg-slate-700"
                               title="Last ned CSV (krever innlogging)"
                             >
                               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
@@ -181,33 +185,54 @@ const snapshotTotal = Object.values(snapshotCounts).reduce((total, count) => tot
               }
             </tbody>
           </table>
+          {views.length > upcoming.length && (
+          <button
+            type="button"
+            data-show-past
+            aria-expanded="false"
+            class="flex min-h-12 w-full items-center justify-center gap-1 border-t border-slate-200/70 text-sm font-semibold text-brand md:hidden dark:border-slate-800/70"
+          >
+            Vis tidligere turneringer ({views.length - upcoming.length})
+          </button>
+          )}
         </div>
       </section>
 
       <!-- Right column: recent registrations + CMS shortcut -->
-      <div class="space-y-6">
+      <div class="space-y-10">
         <section aria-labelledby="recent-heading">
-          <h2 id="recent-heading" class="font-display text-lg font-bold text-navy dark:text-white">Siste påmeldinger</h2>
-          <ul data-recent class="mt-3 space-y-2">
-            <li data-recent-empty class="rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-600 dark:border-slate-700 dark:text-slate-400">
+          <h2 id="recent-heading" class="flex min-h-11 items-center font-display text-lg font-bold tracking-tight text-navy sm:text-xl dark:text-white">Siste påmeldinger</h2>
+          <ul data-recent class="mt-3 divide-y divide-slate-200/70 border-t border-slate-200 dark:divide-slate-800/70 dark:border-slate-800">
+            <li data-recent-empty class="py-6 text-sm text-slate-500 dark:text-slate-400">
               Henter sanntidsdata …
             </li>
           </ul>
         </section>
 
-        <section aria-labelledby="cms-heading" class="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <h2 id="cms-heading" class="font-display text-lg font-bold text-navy dark:text-white">Innhold</h2>
-          <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <section aria-labelledby="cms-heading" class="border-t border-slate-200 pt-6 dark:border-slate-800">
+          <h2 id="cms-heading" class="font-display text-lg font-bold tracking-tight text-navy sm:text-xl dark:text-white">Innhold</h2>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
             Nyheter, turneringer, sider, timere og årsmøtedokumenter redigeres i CMS-et.
           </p>
-          <a href="/admin/cms/" class="btn-primary mt-4 w-full text-center">Åpne CMS</a>
-          <p class="mt-3 text-xs text-slate-600 dark:text-slate-400">
+          <a href="/admin/cms/" class="btn-primary mt-5 w-full gap-2 rounded-lg text-center">
+            Åpne CMS
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+          </a>
+          <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">
             Veiledning: REDIGERING.md i repoet.
           </p>
         </section>
       </div>
     </div>
   </div>
+
+  <style>
+    @media (max-width: 767.98px) {
+      [data-tournament-table]:not([data-expanded]) tr[data-past] {
+        display: none;
+      }
+    }
+  </style>
 
   <script>
     // Hydrate counts, totals and the recent-registrations feed from the
@@ -326,7 +351,7 @@ const snapshotTotal = Object.values(snapshotCounts).reduce((total, count) => tot
         const list = root.querySelector<HTMLElement>('[data-recent]');
         if (list) {
           const item = document.createElement('li');
-          item.className = 'rounded-lg border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-600 dark:border-slate-700 dark:text-slate-400';
+          item.className = 'py-6 text-sm text-slate-500 dark:text-slate-400';
           item.textContent = 'Nyeste påmeldinger krever sanntidsdata.';
           list.replaceChildren(item);
         }
@@ -395,21 +420,41 @@ const snapshotTotal = Object.values(snapshotCounts).reduce((total, count) => tot
           list.replaceChildren(
             ...data.recent.map((r) => {
               const li = document.createElement('li');
-              li.className =
-                'rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900';
+              li.className = 'flex items-center gap-3 py-3';
+              const initials = document.createElement('span');
+              initials.className =
+                'flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ice font-display text-xs font-bold text-navy dark:bg-slate-800 dark:text-slate-200';
+              initials.setAttribute('aria-hidden', 'true');
+              initials.textContent = r.name
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((part) => part[0]!.toUpperCase())
+                .join('');
+              const text = document.createElement('div');
+              text.className = 'min-w-0';
               const top = document.createElement('p');
-              top.className = 'text-sm font-semibold text-navy dark:text-white';
+              top.className = 'truncate text-sm font-semibold text-navy dark:text-white';
               top.textContent = r.name;
               const sub = document.createElement('p');
-              sub.className = 'mt-0.5 text-xs text-slate-600 dark:text-slate-400';
+              sub.className = 'mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400';
               sub.textContent = `${names[r.tournament] ?? r.tournament} · ${rel(parseUtc(r.at))}`;
-              li.append(top, sub);
+              text.append(top, sub);
+              li.append(initials, text);
               return li;
             }),
           );
         }
         showStatus('');
       };
+
+      // Mobile: past tournaments are folded away behind a button so the list starts with what's actionable.
+      const pastToggle = root.querySelector<HTMLButtonElement>('[data-show-past]');
+      pastToggle?.addEventListener('click', () => {
+        root.querySelector('[data-tournament-table]')?.setAttribute('data-expanded', '');
+        pastToggle.setAttribute('aria-expanded', 'true');
+        pastToggle.hidden = true;
+      });
 
       retryButton?.addEventListener('click', () => retryAction?.());
       void loadOverview();
