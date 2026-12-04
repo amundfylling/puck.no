@@ -83,7 +83,7 @@ const isCurrent = (href: string) => currentPath === href;
       </button>
     </div>
 
-    <nav id="main-nav" aria-label={t(lang, 'menuLabel')} class="hidden w-full lg:block lg:w-auto" data-nav>
+    <nav id="main-nav" aria-label={t(lang, 'menuLabel')} class="hidden max-h-[calc(100dvh-4.5rem)] w-full overflow-y-auto overscroll-contain lg:block lg:max-h-none lg:w-auto lg:overflow-visible" data-nav>
       <ul class="flex flex-col gap-1 pb-2 lg:flex-row lg:flex-wrap lg:items-center lg:gap-0 lg:pb-0">
         {
           items.map((item) => (
@@ -140,6 +140,10 @@ const isCurrent = (href: string) => currentPath === href;
     const desktop = window.matchMedia('(min-width: 1024px)');
     const setOpen = (open: boolean, restoreFocus = false) => {
       nav.classList.toggle('hidden', !open);
+      // The open menu scrolls on its own; lock the page behind it on mobile.
+      const lock = open && !desktop.matches;
+      document.documentElement.classList.toggle('overflow-hidden', lock);
+      document.body.classList.toggle('overflow-hidden', lock);
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute(
         'aria-label',
