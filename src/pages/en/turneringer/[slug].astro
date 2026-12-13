@@ -27,7 +27,6 @@ export const getStaticPaths = (async () => {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const status = tournamentStatus(entry);
-const registrationOpen = status === 'upcoming' && entry.data.registrationOpen;
 const hero = tournamentImage(entry);
 const date = parseNoDate(entry.data.date);
 const isoDate = date ? formatIsoDate(date) : undefined;
@@ -43,6 +42,7 @@ const priceList = entry.data.prices?.split(';').map((s) => s.trim()).filter(Bool
 const hasSchedule = /^# Schedule\s*$/m.test(entry.body ?? '');
 const noMirror = (await getCollection('tournaments', (t) => !t.data.draft && t.data.lang === 'no'))
   .find((t) => t.data.slug === entry.data.slug);
+const registrationOpen = status === 'upcoming' && (noMirror?.data.registrationOpen ?? entry.data.registrationOpen);
 const registrationQuestions = noMirror?.data.registrationQuestions ?? entry.data.registrationQuestions;
 const results = noMirror?.data.results ?? entry.data.results;
 

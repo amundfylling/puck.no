@@ -1,7 +1,6 @@
 ---
 import { t, type Lang } from '../lib/i18n';
 import { groupByParent, type TournamentView } from '../lib/content';
-import { formatNoDate } from '../lib/dates';
 import TournamentCard from './TournamentCard.astro';
 
 interface Props {
@@ -25,77 +24,41 @@ const upcomingFamilies = groupByParent(upcoming, allSlugs);
 const pastFamilies = groupByParent(past, allSlugs);
 ---
 
-<section class="page-shell">
+<section class="page-shell pt-6 sm:pt-12">
   <header class="max-w-3xl">
     <h1 class="page-title">{title}</h1>
     {description && <p class="page-lead">{description}</p>}
   </header>
 
-  <section class="mt-10 sm:mt-12" aria-labelledby="upcoming-tournaments">
-    <div class="flex items-baseline justify-between gap-4 border-b border-slate-200 pb-3">
-      <h2 id="upcoming-tournaments" class="text-2xl font-bold text-navy">{t(lang, 'upcomingTournaments')}</h2>
-      <span class="text-sm tabular-nums text-slate-600">{upcoming.length}</span>
+  <section class="mt-5 sm:mt-8" aria-labelledby="upcoming-tournaments">
+    <div class="flex flex-wrap items-center justify-between gap-x-3 border-b border-slate-200 pb-2">
+      <h2 id="upcoming-tournaments" class="text-xl font-bold text-navy sm:text-2xl">{t(lang, 'upcoming')}</h2>
+      {past.length > 0 && (
+        <a href="#past-tournaments" class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand hover:underline">
+          {t(lang, 'past')} <span aria-hidden="true">↓</span>
+        </a>
+      )}
     </div>
-    <div class="mt-5">
-      {
-        upcomingFamilies.length > 0 ? (
-          <div class="space-y-8">
-            {upcomingFamilies.map((family) => (
-              <div>
-                <TournamentCard view={family.main} lang={lang} featured />
-                {family.children.length > 0 && (
-                  <div class="border-l-2 border-slate-200 pl-4 sm:ml-[19.5rem] lg:ml-[25.5rem]">
-                    {family.children.map((item) => (
-                      <a
-                        href={lang === 'en' ? `/en/turneringer/${item.entry.data.slug}/` : `/turneringer/${item.entry.data.slug}/`}
-                        class="group grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-slate-100 py-2 no-underline last:border-b-0 hover:bg-ice/50"
-                      >
-                        <span class="font-semibold text-navy group-hover:underline">{item.name}</span>
-                        <time datetime={item.date?.toISOString().slice(0, 10)} class="shrink-0 text-[13px] tabular-nums text-slate-600">
-                          {formatNoDate(item.entry.data.date, lang)}
-                        </time>
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p class="border-y border-dashed border-slate-300 py-4 text-sm text-slate-600">
-            {t(lang, 'noUpcomingTournaments')}
-          </p>
-        )
-      }
-    </div>
+    {!upcoming.length && <p class="py-4 text-sm text-slate-600">{t(lang, 'noUpcomingTournaments')}</p>}
+    {upcomingFamilies.map(({ main, children }) => (
+      <>
+        <TournamentCard view={main} lang={lang} />
+        {children.map((item) => <TournamentCard view={item} lang={lang} child />)}
+      </>
+    ))}
   </section>
 
-  <section class="mt-12 sm:mt-16" aria-labelledby="past-tournaments">
-    <div class="flex items-baseline justify-between gap-4 border-b border-slate-200 pb-3">
-      <h2 id="past-tournaments" class="text-2xl font-bold text-navy">{t(lang, 'pastTournaments')}</h2>
-      <span class="text-sm tabular-nums text-slate-600">{past.length}</span>
-    </div>
-    <div class="divide-y divide-slate-200">
-      {pastFamilies.map((family) => (
-        <div>
-          <TournamentCard view={family.main} lang={lang} />
-          {family.children.length > 0 && (
-            <div class="mb-3 border-l-2 border-slate-200 pl-4 sm:ml-[5.5rem]">
-              {family.children.map((item) => (
-                <a
-                  href={lang === 'en' ? `/en/turneringer/${item.entry.data.slug}/` : `/turneringer/${item.entry.data.slug}/`}
-                  class="group grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-slate-100 py-2 no-underline last:border-b-0 hover:bg-ice/50"
-                >
-                  <span class="font-semibold text-navy group-hover:underline">{item.name}</span>
-                  <time datetime={item.date?.toISOString().slice(0, 10)} class="shrink-0 text-[13px] tabular-nums text-slate-600">
-                    {formatNoDate(item.entry.data.date, lang)}
-                  </time>
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
+  {past.length > 0 && (
+    <section class="mt-8 sm:mt-12" aria-labelledby="past-tournaments">
+      <h2 id="past-tournaments" class="border-b border-slate-200 pb-3 text-xl font-bold text-navy sm:text-2xl">
+        {t(lang, 'pastTournaments')}
+      </h2>
+      {pastFamilies.map(({ main, children }) => (
+        <>
+          <TournamentCard view={main} lang={lang} />
+          {children.map((item) => <TournamentCard view={item} lang={lang} child />)}
+        </>
       ))}
-    </div>
-  </section>
+    </section>
+  )}
 </section>

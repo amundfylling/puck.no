@@ -18,3 +18,5 @@ Brent Plast Bordhockeyklubb has made a video series that covers the fundamentals
 Here we have tried to gather all known combinations with descriptions and names. Feel free to suggest combinations that are missing!
 
 [Combinations](/en/lær-bordhockey-kombinasjoner)
+
+[Beginner combinations](/en/lær-bordhockey-kombinasjoner/?difficulty=starter#kombinasjoner)

@@ -43,6 +43,7 @@ const resultsUrl = externalResultsUrl
             <div data-tournament-results hidden={status === 'upcoming'}>
               <a href={resultsUrl} target="_blank" rel="noopener noreferrer" class="btn-outline gap-2">
                 <span data-results-label>{t(lang, status === 'ongoing' ? 'followLiveResults' : 'viewResults')}</span>
+                {!externalResultsUrl && results && <span>· SportScorpion</span>}
                 <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4 shrink-0 fill-none stroke-current" stroke-width="1.8">
                   <path d="M7 5h8v8M15 5 5 15" stroke-linecap="round" stroke-linejoin="round"></path>
                 </svg>

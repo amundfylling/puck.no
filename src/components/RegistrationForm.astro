@@ -45,29 +45,27 @@ const l =
     ? {
         heading: isTeam ? 'Register team' : 'Register player',
         intro: isTeam
-          ? 'Select every team member from the world ranking before adding contact details.'
-          : 'Search for your name in the world ranking, then add your contact details.',
+          ? 'Add each player, then enter the team contact details.'
+          : 'Choose your name from the ranking or register as a new player.',
         requiredFields: 'Required fields are marked with *.',
-        name: 'Name',
+        name: 'Player',
         playerN: (n: number) => `Player ${n}`,
-        searchPlaceholder: 'Search the world ranking…',
         loading: 'Loading the world ranking…',
-        noResults: 'No players found',
-        fallbackToggle: "I can't find my name",
-        fallbackLabel: 'Name (new player without world ranking)',
+        noResults: 'No matches. Check the spelling or register as a new player.',
+        loadFailed: 'Could not load the world ranking.',
         addPlayer: 'Add player',
         removePlayer: 'Remove',
         teamHint: isTeam
           ? `${playersPerTeam} players count toward the team ranking.${maxSubstitutes ? ` Up to ${maxSubstitutes} optional ${maxSubstitutes === 1 ? 'substitute' : 'substitutes'}.` : ''}`
           : '',
         email: 'Email',
-        phone: 'Phone number',
+        phone: 'Phone number (optional)',
         submit: 'Register',
         sending: 'Registering…',
         success: 'Thank you for registering!',
         genericError: 'Something went wrong. Please try again later.',
         networkError: 'Network error. Please try again.',
-        pickPlayer: 'Select a player from the list, or use "I can\'t find my name".',
+        pickPlayer: 'Choose a player from the list or enter a new player’s name.',
         pickAll: 'Fill in all players on the team.',
         privacy:
           'We store your name, email and phone number to manage tournament registrations. Contact amund.fylling@puck.no for access or deletion.',
@@ -79,29 +77,27 @@ const l =
     : {
         heading: isTeam ? 'Registrer lag' : 'Registrer spiller',
         intro: isTeam
-          ? 'Velg alle lagmedlemmene fra verdensrankingen før du legger inn kontaktinformasjon.'
-          : 'Søk etter navnet ditt i verdensrankingen, og legg deretter inn kontaktinformasjon.',
+          ? 'Legg til hver spiller og fyll ut kontaktinformasjonen for laget.'
+          : 'Velg navnet ditt fra rankingen eller registrer deg som ny spiller.',
         requiredFields: 'Obligatoriske felt er merket med *.',
-        name: 'Navn',
+        name: 'Spiller',
         playerN: (n: number) => `Spiller ${n}`,
-        searchPlaceholder: 'Søk i verdensrankingen…',
         loading: 'Laster verdensrankingen…',
-        noResults: 'Ingen spillere funnet',
-        fallbackToggle: 'Jeg finner ikke navnet mitt',
-        fallbackLabel: 'Navn (ny spiller uten verdensranking)',
+        noResults: 'Ingen treff. Sjekk stavemåten eller registrer en ny spiller.',
+        loadFailed: 'Kunne ikke laste verdensrankingen.',
         addPlayer: 'Legg til spiller',
         removePlayer: 'Fjern',
         teamHint: isTeam
           ? `${playersPerTeam} spillere teller i lagrankingen.${maxSubstitutes ? ` Opptil ${maxSubstitutes} ${maxSubstitutes === 1 ? 'valgfri innbytter' : 'valgfrie innbyttere'}.` : ''}`
           : '',
-        email: 'Epost',
-        phone: 'Telefonnummer',
+        email: 'E-post',
+        phone: 'Telefonnummer (valgfritt)',
         submit: 'Registrer',
         sending: 'Registrerer…',
         success: 'Takk for din registrering!',
         genericError: 'Noe gikk galt. Prøv igjen senere.',
         networkError: 'Nettverksfeil. Prøv igjen.',
-        pickPlayer: 'Velg en spiller fra listen, eller bruk «Jeg finner ikke navnet mitt».',
+        pickPlayer: 'Velg en spiller fra listen eller skriv inn navnet på en ny spiller.',
         pickAll: 'Fyll inn alle spillerne på laget.',
         privacy:
           'Vi lagrer navn, e-post og telefonnummer for å administrere turneringspåmeldinger. Kontakt amund.fylling@puck.no for innsyn eller sletting.',
@@ -129,6 +125,7 @@ const visibleCount = isTeam ? playersPerTeam! : 1;
     pickAll: l.pickAll,
     loading: l.loading,
     noResults: l.noResults,
+    loadFailed: l.loadFailed,
     points: l.points,
     genericError: l.genericError,
     networkError: l.networkError,
@@ -158,14 +155,11 @@ const visibleCount = isTeam ? playersPerTeam! : 1;
       Array.from({ length: rowCount }, (_, i) => (
         <div data-player-row={i} class:list={[i >= visibleCount && 'hidden']}>
           <div class="flex items-end gap-2">
-            <div class="grow">
+            <div class="min-w-0 grow">
               <PlayerSelect
                 id={`reg-${type}-${i}`}
                 label={isTeam ? l.playerN(i + 1) : l.name}
-                placeholder={l.searchPlaceholder}
-                hint={l.pickPlayer}
-                fallbackToggle={l.fallbackToggle}
-                fallbackLabel={l.fallbackLabel}
+                lang={lang}
               />
             </div>
             {i >= visibleCount && (
@@ -244,6 +238,8 @@ const visibleCount = isTeam ? playersPerTeam! : 1;
 {siteKey && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer is:inline></script>}
 
 <script>
+  import { loadRankingSearch, type RankingRow } from '../lib/player-search';
+
   const root = document.querySelector<HTMLElement>('[data-registration]');
   if (root) {
     const slug = root.dataset.slug!;
@@ -251,24 +247,6 @@ const visibleCount = isTeam ? playersPerTeam! : 1;
     const msgs = JSON.parse(root.dataset.messages ?? '{}') as Record<string, string>;
 
     /* ---------- ranking comboboxes ---------- */
-    type PlayerRow = [number, number, string, string, string, number?, number?]; // rank, id, name, club, nation, points, player value
-    let rankingPromise: Promise<PlayerRow[]> | null = null;
-    function loadRanking(): Promise<PlayerRow[]> {
-      rankingPromise ??= fetch('/ranking.json').then((r) => {
-        if (!r.ok) throw new Error(`ranking HTTP ${r.status}`);
-        return r.json() as Promise<PlayerRow[]>;
-      });
-      return rankingPromise;
-    }
-    const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-    const debounce = <A extends unknown[]>(fn: (...a: A) => void, ms: number) => {
-      let t: ReturnType<typeof setTimeout>;
-      return (...a: A) => {
-        clearTimeout(t);
-        t = setTimeout(() => fn(...a), ms);
-      };
-    };
-
     interface SelectState {
       playerId: number | null;
       fallback: boolean;
@@ -280,14 +258,17 @@ const visibleCount = isTeam ? playersPerTeam! : 1;
     function initPlayerSelect(box: HTMLElement): SelectState {
       const input = box.querySelector<HTMLInputElement>('[data-combo-input]')!;
       const list = box.querySelector<HTMLUListElement>('[data-combo-list]')!;
-      const chosen = box.querySelector<HTMLElement>('[data-combo-chosen]')!;
+      const feedback = box.querySelector<HTMLElement>('[data-combo-status]')!;
+      const retry = box.querySelector<HTMLButtonElement>('[data-combo-retry]')!;
+      const useName = box.querySelector<HTMLButtonElement>('[data-combo-use-name]')!;
+      const ranked = box.querySelector<HTMLInputElement>('[data-combo-ranked]')!;
       const field = box.querySelector<HTMLElement>('[data-combo-field]')!;
       const fallbackField = box.querySelector<HTMLElement>('[data-combo-fallback-field]')!;
       const fallbackInput = box.querySelector<HTMLInputElement>('[data-combo-fallback-input]')!;
-      const toggle = box.querySelector<HTMLButtonElement>('[data-combo-fallback-toggle]')!;
+      const toggle = box.querySelector<HTMLInputElement>('[data-combo-fallback-toggle]')!;
       const state = { playerId: null, fallback: false } as SelectState;
-      let players: PlayerRow[] | null = null;
-      let items: PlayerRow[] = [];
+      let findPlayers: Awaited<ReturnType<typeof loadRankingSearch>> | null = null;
+      let items: RankingRow[] = [];
       let active = -1;
 
       function close() {
@@ -302,13 +283,6 @@ const visibleCount = isTeam ? playersPerTeam! : 1;
       }
       function renderItems() {
         list.replaceChildren();
-        if (items.length === 0) {
-          const li = document.createElement('li');
-          li.className = 'px-3 py-2 text-sm text-slate-500';
-          li.textContent = msgs.noResults ?? 'Ingen spillere funnet';
-          list.appendChild(li);
-          return;
-        }
         items.forEach((p, i) => {
           const li = document.createElement('li');
           li.id = `${list.id}-opt-${i}`;
@@ -324,20 +298,26 @@ const visibleCount = isTeam ? playersPerTeam! : 1;
           li.append(b, meta);
           // Select on click, not pointerdown: on touch devices the click that
           // follows a tap would otherwise land on whatever sits under the list
-          // once it has closed (the "can't find my name" toggle), and selecting
+          // once it has closed (such as a contact field), and selecting
           // on touch start also made the list impossible to scroll.
           li.addEventListener('click', () => select(i));
           list.appendChild(li);
         });
       }
       function search() {
-        if (!players) return;
-        const q = norm(input.value.trim());
-        if (!q) {
-          close();
+        if (!findPlayers || state.fallback || document.activeElement !== input) return;
+        close();
+        if (state.playerId !== null) return;
+        feedback.textContent = '';
+        useName.hidden = true;
+        const q = input.value.trim();
+        if (!q) return;
+        items = findPlayers(q, 50);
+        if (!items.length) {
+          feedback.textContent = msgs.noResults;
+          useName.hidden = false;
           return;
         }
-        items = players.filter((p) => norm(p[2]).includes(q)).slice(0, 50);
         renderItems();
         open();
       }
@@ -347,37 +327,31 @@ const visibleCount = isTeam ? playersPerTeam! : 1;
         state.playerId = p[1];
         input.value = p[2];
         state.setInvalid(false);
-        chosen.textContent = `WR ${p[0]}${p[5] != null ? ` · ${p[5]} ${msgs.points ?? 'points'}` : ''} · ${p[4]} · ${p[3]}`;
-        chosen.classList.remove('hidden');
+        feedback.textContent = `WR ${p[0]}${p[5] != null ? ` · ${p[5]} ${msgs.points ?? 'points'}` : ''} · ${p[4]} · ${p[3]}`;
         close();
       }
 
-      input.addEventListener('focus', () => {
-        if (!players) {
-          const orig = input.placeholder;
-          input.placeholder = msgs.loading ?? orig;
-          loadRanking()
-            .then((p) => {
-              players = p;
-              input.placeholder = orig;
-              search();
-            })
-            .catch(() => {
-              input.placeholder = orig;
-            });
-        } else {
-          search();
+      input.addEventListener('focus', async () => {
+        if (!findPlayers) {
+          retry.hidden = true;
+          feedback.textContent = msgs.loading;
+          try {
+            findPlayers = await loadRankingSearch();
+            feedback.textContent = '';
+          } catch {
+            feedback.textContent = msgs.loadFailed;
+            retry.hidden = false;
+            return;
+          }
         }
+        search();
       });
-      input.addEventListener(
-        'input',
-        debounce(() => {
-          state.playerId = null;
-          state.setInvalid(false);
-          chosen.classList.add('hidden');
-          search();
-        }, 150),
-      );
+      retry.addEventListener('click', () => input.focus());
+      input.addEventListener('input', () => {
+        state.playerId = null;
+        state.setInvalid(false);
+        search();
+      });
       input.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
           e.preventDefault();
@@ -414,17 +388,33 @@ const visibleCount = isTeam ? playersPerTeam! : 1;
         if (!list.classList.contains('hidden') && !box.contains(e.target as Node)) close();
       });
 
-      toggle.addEventListener('click', () => {
-        state.fallback = !state.fallback;
+      function setMode(manual: boolean) {
+        close();
+        state.fallback = manual;
         state.playerId = null;
         state.setInvalid(false);
-        chosen.classList.add('hidden');
-        field.classList.toggle('hidden', state.fallback);
-        fallbackField.classList.toggle('hidden', !state.fallback);
-        fallbackField.classList.toggle('grid', state.fallback);
-        fallbackInput.required = state.fallback;
-        if (state.fallback) fallbackInput.focus();
-        else input.focus();
+        feedback.textContent = '';
+        retry.hidden = useName.hidden = true;
+        ranked.checked = !manual;
+        toggle.checked = manual;
+        field.classList.toggle('hidden', manual);
+        fallbackField.classList.toggle('hidden', !manual);
+        fallbackField.classList.toggle('grid', manual);
+        fallbackInput.required = manual;
+      }
+      function enterName() {
+        if (!fallbackInput.value && state.playerId === null) fallbackInput.value = input.value.trim();
+        setMode(true);
+        fallbackInput.focus();
+      }
+      toggle.addEventListener('change', enterName);
+      useName.addEventListener('click', () => {
+        fallbackInput.value = input.value.trim();
+        enterName();
+      });
+      ranked.addEventListener('change', () => {
+        setMode(false);
+        input.focus();
       });
       fallbackInput.addEventListener('input', () => state.setInvalid(false));
       state.focus = () => (state.fallback ? fallbackInput : input).focus();
@@ -432,16 +422,7 @@ const visibleCount = isTeam ? playersPerTeam! : 1;
         input.setAttribute('aria-invalid', String(invalid && !state.fallback));
         fallbackInput.setAttribute('aria-invalid', String(invalid && state.fallback));
       };
-      state.reset = () => {
-        state.playerId = null;
-        state.fallback = false;
-        state.setInvalid(false);
-        chosen.classList.add('hidden');
-        field.classList.remove('hidden');
-        fallbackField.classList.add('hidden');
-        fallbackField.classList.remove('grid');
-        fallbackInput.required = false;
-      };
+      state.reset = () => setMode(false);
       return state;
     }
 

@@ -51,8 +51,12 @@ const copy = lang === 'en'
 
 <article class="page-shell">
   <nav aria-label={lang === 'en' ? 'Breadcrumb' : 'Brødsmulesti'}>
+    <a data-return-to-move={data.legacyAnchor ?? data.slug} hidden href={cataloguePath(lang)}
+      class="mr-5 inline-flex min-h-11 items-center font-semibold text-brand hover:underline">
+      {lang === 'en' ? '← Back to results' : '← Tilbake til treffene'}
+    </a>
     <a href={cataloguePath(lang)} class="inline-flex min-h-11 items-center gap-2 font-semibold text-brand no-underline hover:underline">
-      <span aria-hidden="true">←</span>{copy.back}
+      {copy.back}
     </a>
   </nav>
 
@@ -121,3 +125,21 @@ const copy = lang === 'en'
     </div>
   </section>
 </article>
+
+<script>
+  // Only carry supported filters back to the localised catalogue.
+  const back = document.querySelector<HTMLAnchorElement>('[data-return-to-move]');
+  if (back) {
+    const params = new URLSearchParams(location.search);
+    const url = new URL(back.href);
+    for (const key of ['q', 'player', 'difficulty', 'illustrated']) {
+      const value = params.get(key);
+      if (value) url.searchParams.set(key, value);
+    }
+    if (url.search || params.get('from') === 'catalogue') {
+      url.hash = back.dataset.returnToMove!;
+      back.href = url.href;
+      back.hidden = false;
+    }
+  }
+</script>

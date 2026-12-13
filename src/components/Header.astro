@@ -20,7 +20,7 @@ const isCurrent = (href: string) => currentPath === href;
 ---
 
 <header class="sticky top-0 z-50 border-b border-slate-200 bg-white/90 backdrop-blur">
-  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2 sm:gap-x-6 sm:gap-y-2 sm:px-4 sm:py-3">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2 sm:gap-x-4 sm:gap-y-2 sm:px-4 sm:py-3">
     <a href={home} class="flex min-h-11 items-center gap-3 no-underline">
       <img
         src="/media/images/nbhf-logo.png"
@@ -86,25 +86,38 @@ const isCurrent = (href: string) => currentPath === href;
     <nav id="main-nav" aria-label={t(lang, 'menuLabel')} class="hidden max-h-[calc(100dvh-4.5rem)] w-full overflow-y-auto overscroll-contain lg:block lg:max-h-none lg:w-auto lg:overflow-visible" data-nav>
       <ul class="flex flex-col gap-1 pb-2 lg:flex-row lg:flex-wrap lg:items-center lg:gap-0 lg:pb-0">
         {
-          items.map((item) => (
-            <li class:list={['lg:relative', item.children && 'group']}>
+          items.map((item, index) => (
+            <li class:list={['flex flex-wrap items-center lg:relative', item.children && 'group']}>
               <a
                 href={item.href}
                 aria-current={isCurrent(item.href) ? 'page' : undefined}
                 class:list={[
-                  'flex min-h-[44px] items-center rounded px-3 py-2 text-sm font-semibold uppercase no-underline',
+                  'flex min-h-11 grow items-center rounded px-3 py-2 text-sm font-semibold uppercase no-underline lg:px-2',
+                  item.children && 'lg:pr-0',
                   isActive(item.href) ? 'text-brand' : 'text-navy hover:bg-ice hover:text-brand',
                 ]}
               >
                 {item.label}
-                {item.children && (
-                  <svg class="ml-1 inline h-3 w-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M2 4l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                )}
               </a>
               {item.children && (
-                <ul class="border-l-2 border-ice pl-3 lg:invisible lg:absolute lg:left-0 lg:top-full lg:z-40 lg:min-w-56 lg:border lg:border-slate-200 lg:bg-white lg:py-2 lg:pl-0 lg:opacity-0 lg:shadow-lg lg:transition-opacity lg:group-hover:visible lg:group-hover:opacity-100 lg:group-focus-within:visible lg:group-focus-within:opacity-100">
+                <button
+                  type="button"
+                  data-submenu
+                  aria-label={lang === 'en' ? `Submenu for ${item.label}` : `Undermeny for ${item.label}`}
+                  aria-controls={`submenu-${index}`}
+                  aria-expanded="false"
+                  class="flex size-11 items-center justify-center rounded text-navy hover:bg-ice aria-expanded:bg-ice aria-expanded:[&>svg]:rotate-180"
+                >
+                  <svg class="size-4" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M2 4l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              )}
+              {item.children && (
+                <ul hidden id={`submenu-${index}`} class:list={[
+                  'w-full border-l-2 border-ice pl-3 lg:absolute lg:top-full lg:z-40 lg:w-60 lg:border lg:border-slate-200 lg:bg-white lg:py-2 lg:pl-0',
+                  index === items.length - 1 ? 'lg:right-0' : 'lg:left-0',
+                ]}>
                   {item.children.map((child) => (
                     <li>
                       <a
@@ -138,7 +151,36 @@ const isCurrent = (href: string) => currentPath === href;
   const nav = document.querySelector<HTMLElement>('[data-nav]');
   if (toggle && nav) {
     const desktop = window.matchMedia('(min-width: 1024px)');
+    const submenus = nav.querySelectorAll<HTMLButtonElement>('[data-submenu]');
+    let expanded: HTMLButtonElement | null = null;
+    function showSubmenu(button: HTMLButtonElement | null) {
+      expanded = button;
+      for (const item of submenus) {
+        item.setAttribute('aria-expanded', String(item === button));
+        document.getElementById(item.getAttribute('aria-controls')!)!.hidden = item !== button;
+      }
+    }
+    for (const button of submenus) {
+      const group = button.parentElement!;
+      const link = group.querySelector('a')!;
+      button.addEventListener('click', () => showSubmenu(expanded === button ? null : button));
+      link.addEventListener('focus', () => {
+        if (desktop.matches) showSubmenu(button);
+      });
+      link.addEventListener('pointerenter', (event) => {
+        if (desktop.matches && event.pointerType === 'mouse') showSubmenu(button);
+      });
+      group.addEventListener('pointerleave', (event) => {
+        if (desktop.matches && event.pointerType === 'mouse' && expanded === button && !group.contains(document.activeElement)) {
+          showSubmenu(null);
+        }
+      });
+      group.addEventListener('focusout', (event) => {
+        if (expanded === button && !group.contains(event.relatedTarget as Node | null)) showSubmenu(null);
+      });
+    }
     const setOpen = (open: boolean, restoreFocus = false) => {
+      showSubmenu(null);
       nav.classList.toggle('hidden', !open);
       // The open menu scrolls on its own; lock the page behind it on mobile.
       const lock = open && !desktop.matches;
@@ -160,14 +202,32 @@ const isCurrent = (href: string) => currentPath === href;
     nav.addEventListener('click', (event) => {
       if (!desktop.matches && (event.target as Element).closest('a')) setOpen(false);
     });
+    const closeOutside = (event: Event) => {
+      if (event.target instanceof Node && !nav.contains(event.target) && !toggle.contains(event.target)) {
+        if (toggle.getAttribute('aria-expanded') === 'true') setOpen(false);
+        else if (expanded) showSubmenu(null);
+      }
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      if (event.key !== 'Escape') return;
+      if (expanded) {
+        event.preventDefault();
+        const button = expanded;
+        showSubmenu(null);
+        button.focus();
+      } else if (toggle.getAttribute('aria-expanded') === 'true') {
         event.preventDefault();
         setOpen(false, true);
       }
     });
     desktop.addEventListener('change', () => {
+      // A resize can deliver the media change after keyboard focus has moved.
+      const focused = nav.querySelector<HTMLButtonElement>('li.group:focus-within > [data-submenu]');
       setOpen(false);
+      if (desktop.matches && focused) showSubmenu(focused);
+      if (!desktop.matches && nav.contains(document.activeElement)) toggle.focus();
     });
   }
 </script>

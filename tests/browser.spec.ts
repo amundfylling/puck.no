@@ -86,9 +86,17 @@ test.describe('Desktop Submenu Keyboard Navigation', () => {
     await parentLink.focus();
     await expect(firstChild).toBeVisible();
 
-    // Tabbing onward reaches the submenu links
+    // The disclosure is reachable even without a pointing device.
+    await page.keyboard.press('Tab');
+    const disclosure = navItem.locator('[data-submenu]');
+    await expect(disclosure).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(firstChild).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(firstChild).toBeHidden();
+    await expect(disclosure).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(firstChild).toBeVisible();
   });
 });
 

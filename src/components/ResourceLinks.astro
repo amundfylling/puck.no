@@ -1,0 +1,29 @@
+---
+import type { Page } from '../lib/content';
+import { navItems, pagePath, t } from '../lib/i18n';
+
+interface Props {
+  entry: Page;
+}
+
+const { entry } = Astro.props;
+const { lang, slug } = entry.data;
+const resources = navItems(lang).find((item) => item.href === pagePath(slug, lang));
+// Keep the original descriptions for resources already featured in Markdown.
+const links = resources?.children?.filter(({ href }) =>
+  !entry.body?.includes(`href="${href}"`) && !entry.body?.includes(`href="${href.replace(/\/$/, '')}"`)
+) ?? [];
+---
+
+{links.length > 0 && (
+  <nav aria-label={t(lang, 'shortcuts')} class="grid gap-x-8 border-t border-slate-200 sm:grid-cols-2">
+    {links.map((item) => (
+      <a href={item.href} class="flex min-h-12 items-center justify-between gap-3 border-b border-slate-200 py-2 font-semibold text-brand hover:underline"
+        {...(item.external ? { target: '_blank', rel: 'noopener' } : {})}>
+        {item.label}
+        {item.external && <span class="sr-only">{t(lang, 'opensInNewTab')}</span>}
+        <span aria-hidden="true">{item.external ? '↗' : '→'}</span>
+      </a>
+    ))}
+  </nav>
+)}
