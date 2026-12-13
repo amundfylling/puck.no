@@ -1,0 +1,36 @@
+---
+import { tournamentCountdown } from '../lib/dates';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  date: string;
+  lang: Lang;
+}
+
+const { date, lang } = Astro.props;
+---
+
+<span data-countdown={date} lang={lang} class="mt-1 block text-sm font-medium text-slate-600 empty:hidden">
+  {tournamentCountdown(date, lang)}
+</span>
+
+<script>
+  import { tournamentCountdown } from '../lib/dates';
+
+  // Static builds, restored pages and tabs left open overnight can all be a day behind.
+  const labels = document.querySelectorAll<HTMLElement>('[data-countdown]');
+  function refresh() {
+    const now = new Date();
+    for (const label of labels) {
+      const text = tournamentCountdown(label.dataset.countdown!, label.lang === 'en' ? 'en' : 'no', now);
+      if (label.textContent !== text) label.textContent = text;
+    }
+  }
+
+  refresh();
+  window.addEventListener('pageshow', refresh);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh();
+  });
+  window.setInterval(refresh, 60_000);
+</script>

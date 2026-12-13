@@ -15,8 +15,12 @@ const NO_MONTHS: Record<string, number> = {
 
 export type TournamentDayStatus = 'upcoming' | 'ongoing' | 'past';
 
-/** Calendar-day status in Norway, including every day of a same-month date range. */
-export function tournamentDayStatus(text: string, now: Date = new Date()): TournamentDayStatus | null {
+const osloCalendar = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Europe/Oslo', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+
+/** Compare calendar days in Norway, even across 23- and 25-hour days. */
+function tournamentDays(text: string, now: Date) {
   const match = text.trim().match(/^(?:(\d{1,2})\.?\s*[–—-]\s*)?(\d{1,2})\.?\s+([a-zæøå]+)\s+(\d{4})$/i);
   if (!match) return null;
   const startDay = Number(match[1] ?? match[2]);
@@ -27,14 +31,30 @@ export function tournamentDayStatus(text: string, now: Date = new Date()): Tourn
   const end = new Date(Date.UTC(year, month, endDay));
   if (end.getUTCFullYear() !== year || end.getUTCMonth() !== month || end.getUTCDate() !== endDay) return null;
 
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Oslo', year: 'numeric', month: '2-digit', day: '2-digit',
-  }).formatToParts(now);
-  const part = (type: string) => parts.find((p) => p.type === type)!.value;
-  const today = `${part('year')}-${part('month')}-${part('day')}`;
-  const dayKey = (day: number) => `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-  if (today < dayKey(startDay)) return 'upcoming';
-  return today <= dayKey(endDay) ? 'ongoing' : 'past';
+  const parts = osloCalendar.formatToParts(now);
+  const part = (type: string) => Number(parts.find((p) => p.type === type)!.value);
+  const today = Date.UTC(part('year'), part('month') - 1, part('day'));
+  return {
+    untilStart: (Date.UTC(year, month, startDay) - today) / 86_400_000,
+    ended: end.getTime() < today,
+  };
+}
+
+export function tournamentDayStatus(text: string, now: Date = new Date()): TournamentDayStatus | null {
+  const days = tournamentDays(text, now);
+  if (!days) return null;
+  if (days.ended) return 'past';
+  return days.untilStart > 0 ? 'upcoming' : 'ongoing';
+}
+
+export function tournamentCountdown(text: string, lang: 'no' | 'en', now = new Date()): string {
+  const days = tournamentDays(text, now);
+  if (!days || days.ended) return '';
+  const en = lang === 'en';
+  if (days.untilStart < 0) return en ? 'In progress' : 'Pågår';
+  if (days.untilStart === 0) return en ? 'Today' : 'I dag';
+  if (days.untilStart === 1) return en ? 'Tomorrow' : 'I morgen';
+  return en ? `In ${days.untilStart} days` : `Om ${days.untilStart} dager`;
 }
 
 /**
