@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ResourceLinks from '../components/ResourceLinks.astro';
 import Arsmoter from '../components/Arsmoter.astro';
 import QualificationStandings from '../components/QualificationStandings.astro';
 import NblStatistics from '../components/NblStatistics.astro';
@@ -35,6 +36,7 @@ const seo = seoForContent(path, entry.data);
   <article class="page-shell">
     <h1 class="page-title max-w-3xl">{entry.data.title}</h1>
     <div class="mt-8 max-w-4xl">
+    {entry.data.slug === 'ressurser' && <ResourceLinks entry={entry} />}
     {
       entry.data.slug === 'årsmøter' ? (
         <Arsmoter lang="no" />

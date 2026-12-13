@@ -17,11 +17,11 @@ const copy = lang === 'en'
     };
 ---
 
-<details id="om-katalogen" class="trick-guide mt-5 max-w-4xl border-y border-slate-300">
+<details id="om-katalogen" class="trick-guide mt-3 max-w-4xl border-y border-slate-300 sm:mt-5">
   <summary class="flex min-h-14 items-center justify-between gap-4 py-2 text-left">
     <span>
       <span class="block font-semibold text-navy">{copy.title}</span>
-      <span class="mt-0.5 block text-sm leading-snug text-slate-600">{copy.description}</span>
+      <span class="mt-0.5 hidden text-sm leading-snug text-slate-600 sm:block">{copy.description}</span>
     </span>
     <svg
       class="trick-guide-chevron h-5 w-5 shrink-0 text-navy transition-transform"

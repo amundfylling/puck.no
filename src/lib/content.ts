@@ -49,7 +49,6 @@ export interface TournamentView {
   entry: Tournament;
   status: 'upcoming' | 'past';
   date: Date | null;
-  image: string | null;
   /** Display name — English mirror's name when lang=en and a mirror exists. */
   name: string;
 }
@@ -74,7 +73,6 @@ export async function getTournamentsSorted(
     entry,
     status: tournamentStatus(entry, now),
     date: parseNoDate(entry.data.date),
-    image: tournamentImage(entry),
     name: enNames.get(entry.data.slug) ?? entry.data.name,
   }));
   const upcoming = views

@@ -37,7 +37,7 @@ const difficultyGroups = Object.keys(difficultyLabels) as DifficultyGroup[];
 const copy = lang === 'en'
   ? {
       title: 'Find a combination',
-      intro: 'Search by name or description, then narrow the list by player and difficulty.',
+      illustrated: 'With illustration',
       search: 'Search combinations',
       placeholder: 'Try “Spjass” or “pass from centre”',
       player: 'Player',
@@ -53,7 +53,7 @@ const copy = lang === 'en'
     }
   : {
       title: 'Finn en kombinasjon',
-      intro: 'Søk på navn eller forklaring, og avgrens listen etter spiller og vanskelighetsgrad.',
+      illustrated: 'Med illustrasjon',
       search: 'Søk i kombinasjoner',
       placeholder: 'Prøv «Spjass» eller «pasning fra senter»',
       player: 'Spiller',
@@ -69,15 +69,12 @@ const copy = lang === 'en'
     };
 ---
 
-<section id="kombinasjoner" class="border-t border-slate-200 py-10 sm:py-14" data-trick-catalogue data-lang={lang}>
+<section id="kombinasjoner" class="border-t border-slate-200 py-4 sm:py-8" data-trick-catalogue data-lang={lang}>
   <div class="mx-auto max-w-6xl px-4">
-    <div class="max-w-3xl">
-      <h2 class="text-2xl font-bold text-navy sm:text-3xl">{copy.title}</h2>
-      <p class="mt-2 leading-relaxed text-slate-600">{copy.intro}</p>
-    </div>
+    <h2 class="sr-only">{copy.title}</h2>
 
-    <div class="mt-7 border-y border-slate-200 bg-white py-5 sm:px-5">
-      <div class="grid gap-5 lg:grid-cols-[minmax(16rem,1fr)_auto] lg:items-end">
+    <div class="border-b border-slate-200 bg-white pb-3 sm:pb-5">
+      <div class="grid gap-3 lg:grid-cols-[minmax(16rem,1fr)_auto] lg:items-end">
         <label class="block font-semibold text-navy">
           <span class="block text-sm">{copy.search}</span>
           <span class="relative mt-2 block">
@@ -112,7 +109,7 @@ const copy = lang === 'en'
         </fieldset>
       </div>
 
-      <fieldset class="mt-5 border-t border-slate-200 pt-5">
+      <fieldset class="mt-3">
         <legend class="text-sm font-semibold text-navy">{copy.difficulty}</legend>
         <div class="mt-2 flex flex-wrap gap-2" data-filter-group>
           <button type="button" class="trick-filter" data-difficulty="all" aria-pressed="true">{copy.all}</button>
@@ -123,9 +120,12 @@ const copy = lang === 'en'
           ))}
         </div>
       </fieldset>
+      <label class="mt-2 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-navy">
+        <input type="checkbox" class="size-5 accent-navy" data-illustrated /> {copy.illustrated}
+      </label>
     </div>
 
-    <div class="mt-7 flex items-center justify-between gap-4 border-b border-slate-300 pb-3">
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-x-3 border-b border-slate-300 pb-3">
       <p class="flex items-baseline gap-1 font-semibold text-navy" aria-live="polite" aria-atomic="true">
         <span class="tabular-nums" data-result-count>{tricks.length}</span>
         <span data-result-label data-many={copy.results} data-one={copy.oneResult}>{copy.results}</span>
@@ -148,8 +148,9 @@ const copy = lang === 'en'
         return (
           <article
             id={data.legacyAnchor ?? data.slug}
-            class="group border-b border-slate-200 py-5"
+            class="group border-b border-slate-200 py-4"
             data-trick-item
+            data-has-illustration={illustration || data.diagram ? "true" : undefined}
             data-search={search}
             data-players={data.players.join(' ')}
             data-difficulty={difficultyGroup(data.difficulty)}

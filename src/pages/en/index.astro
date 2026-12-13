@@ -15,12 +15,9 @@ const seo = seoForContent('/en', entry.data);
 const posts = (await getPosts('en')).slice(0, 3);
 const upcoming = (await getTournamentsSorted(new Date(), 'en')).filter((v) => v.status === 'upcoming');
 const families = groupByParent(upcoming);
-const [first, ...otherFamilies] = families;
-const next = first?.main ?? null;
-const rest = [
-  ...(first?.children ?? []).map((item) => ({ ...item, isChild: true })),
-  ...otherFamilies.flatMap((f) => [f.main, ...f.children.map((item) => ({ ...item, isChild: true }))]),
-];
+const schedule = families.flatMap(({ main, children }) => [
+  main, ...children.map((item) => ({ ...item, isChild: true })),
+]);
 
 // Dedicated 1200x630 og:image (cropped from the hero) for the front page.
 const og = await getImage({ src: heroImg, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
@@ -48,5 +45,5 @@ const jsonLd = {
   ogImage={og.src}
   jsonLd={jsonLd}
 >
-  <HomePage lang="en" entry={entry} posts={posts} next={next} rest={rest} />
+  <HomePage lang="en" entry={entry} posts={posts} upcoming={schedule} />
 </BaseLayout>
