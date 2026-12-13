@@ -1,6 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
-import leaguePhoto from '../../public/media/images/services-1-15c93f28.webp';
+import heroImg from '../assets/images/hero.png';
 import { pagePath, t, type Lang } from '../lib/i18n';
 import type { Page, Post, TournamentView } from '../lib/content';
 import PostCard from './PostCard.astro';
@@ -23,7 +23,7 @@ const l = {
     : 'Spill i Bergen eller på Jæren, eller bli med på en turnering. Alle nivåer er velkomne.',
   leagues: en ? 'Find a local league' : 'Finn en lokalliga',
   learn: en ? 'Learn to play' : 'Lær å spille',
-  heroAlt: en ? 'Players at a local table hockey league' : 'Spillere i en lokal bordhockeyliga',
+  heroAlt: en ? 'Table hockey board seen from behind the goal' : 'Bordhockeyspill sett fra bak målet',
   allTournaments: en ? 'All tournaments' : 'Alle turneringer',
   allNews: t(lang, 'allNews'),
 };
@@ -44,7 +44,7 @@ const l = {
       </div>
     </div>
     <Picture
-      src={leaguePhoto}
+      src={heroImg}
       width={1088}
       height={544}
       fit="cover"
