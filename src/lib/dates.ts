@@ -54,7 +54,7 @@ export function tournamentCountdown(text: string, lang: 'no' | 'en', now = new D
   if (days.untilStart < 0) return en ? 'In progress' : 'Pågår';
   if (days.untilStart === 0) return en ? 'Today' : 'I dag';
   if (days.untilStart === 1) return en ? 'Tomorrow' : 'I morgen';
-  return en ? `In ${days.untilStart} days` : `Om ${days.untilStart} dager`;
+  return en ? `In ${days.untilStart} days` : `om ${days.untilStart} dager`;
 }
 
 /**

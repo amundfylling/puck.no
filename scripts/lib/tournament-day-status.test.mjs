@@ -35,9 +35,9 @@ test('invalid or unknown dates do not produce an ongoing event', () => {
 
 test('countdown uses exact Oslo calendar days across New Year and daylight saving', () => {
   const now = new Date('2026-12-13T12:00:00Z');
-  assert.equal(tournamentCountdown('23. januar 2027', 'no', now), 'Om 41 dager');
+  assert.equal(tournamentCountdown('23. januar 2027', 'no', now), 'om 41 dager');
   assert.equal(tournamentCountdown('3. april 2027', 'en', now), 'In 111 days');
-  assert.equal(tournamentCountdown('30. mars 2026', 'no', new Date('2026-03-28T22:59:59Z')), 'Om 2 dager');
+  assert.equal(tournamentCountdown('30. mars 2026', 'no', new Date('2026-03-28T22:59:59Z')), 'om 2 dager');
   assert.equal(tournamentCountdown('30. mars 2026', 'en', new Date('2026-03-28T23:00:00Z')), 'Tomorrow');
 });
 
