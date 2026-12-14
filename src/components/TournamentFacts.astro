@@ -1,4 +1,5 @@
 ---
+import TournamentCountdown from './TournamentCountdown.astro';
 import { tournamentHasStarted, type Tournament } from '../lib/content';
 import { formatNoDate, formatIsoDate, parseNoStartDate } from '../lib/dates';
 import { t, type Lang } from '../lib/i18n';
@@ -46,6 +47,7 @@ const registrationLabel = entry.data.playersPerTeam == null
       <dt class="font-medium text-slate-600">{t(lang, 'date')}</dt>
       <dd class="font-semibold text-navy">
         <time datetime={isoDate}>{formatNoDate(entry.data.date, lang)}</time>
+        {isUpcoming && <TournamentCountdown date={entry.data.date} lang={lang} />}
       </dd>
     </div>
     {

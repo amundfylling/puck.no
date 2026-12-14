@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { tournamentDayStatus } from '../../src/lib/dates.ts';
+import { tournamentCountdown, tournamentDayStatus } from '../../src/lib/dates.ts';
 
 test('Norway Open becomes ongoing at Norwegian midnight and past the following midnight', () => {
   const status = (instant) => tournamentDayStatus('5. september 2026', new Date(instant));
@@ -31,4 +31,21 @@ test('invalid or unknown dates do not produce an ongoing event', () => {
   for (const date of ['', 'TBA', '31. februar 2026', '3.–1. mai 2026', '0. mai 2026', '5. unknown 2026']) {
     assert.equal(tournamentDayStatus(date), null, date);
   }
+});
+
+test('countdown uses exact Oslo calendar days across New Year and daylight saving', () => {
+  const now = new Date('2026-12-13T12:00:00Z');
+  assert.equal(tournamentCountdown('23. januar 2027', 'no', now), 'om 41 dager');
+  assert.equal(tournamentCountdown('3. april 2027', 'en', now), 'In 111 days');
+  assert.equal(tournamentCountdown('30. mars 2026', 'no', new Date('2026-03-28T22:59:59Z')), 'om 2 dager');
+  assert.equal(tournamentCountdown('30. mars 2026', 'en', new Date('2026-03-28T23:00:00Z')), 'Tomorrow');
+});
+
+test('countdown follows the first and last day of a multi-day event', () => {
+  const label = (instant) => tournamentCountdown('1.–3. mai 2027', 'no', new Date(instant));
+  assert.equal(label('2027-04-30T21:59:59Z'), 'I morgen');
+  assert.equal(label('2027-04-30T22:00:00Z'), 'I dag');
+  assert.equal(label('2027-05-02T22:00:00Z'), 'Pågår');
+  assert.equal(label('2027-05-03T22:00:00Z'), '');
+  assert.equal(tournamentCountdown('TBA', 'en'), '');
 });

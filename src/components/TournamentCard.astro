@@ -1,6 +1,7 @@
 ---
 import { t, type Lang } from '../lib/i18n';
 import { formatIsoDate, formatNoDate, parseNoStartDate } from '../lib/dates';
+import TournamentCountdown from './TournamentCountdown.astro';
 import type { TournamentView } from '../lib/content';
 
 interface Props {
@@ -15,7 +16,7 @@ const { entry, status, name, date: end } = view;
 const { date, slug, location, registrationOpen, results, resultsUrl } = entry.data;
 const href = `${lang === 'en' ? '/en' : ''}/turneringer/${slug}/`;
 const start = parseNoStartDate(date);
-const month = start?.toLocaleDateString(lang === 'en' ? 'en-GB' : 'nb-NO', { month: 'short' });
+const shortDate = end?.toLocaleDateString(lang === 'en' ? 'en-GB' : 'nb-NO', { day: 'numeric', month: 'short' });
 const range = start && end && start.getDate() !== end.getDate();
 const resultLink = results ? `${href}#${lang === 'en' ? 'results' : 'resultater'}` : resultsUrl;
 const registration = registrationOpen
@@ -24,23 +25,23 @@ const registration = registrationOpen
 ---
 
 <div class:list={[
-  'relative grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-x-3 border-b border-slate-200 py-4 text-navy hover:bg-ice sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:gap-x-6',
+  'relative grid grid-cols-[6.5rem_minmax(0,1fr)_auto] items-center gap-x-3 border-b border-slate-200 py-4 text-navy hover:bg-ice sm:grid-cols-[7.5rem_minmax(0,1fr)_auto] sm:gap-x-6',
   child && 'ml-4 border-l-2 pl-2 sm:ml-10',
 ]}>
-  <time datetime={start && formatIsoDate(start)} class="border-r border-slate-200 pr-2 text-sm wrap-anywhere font-medium tabular-nums">
-    {start && end ? (
-      <>
-        <span class="sr-only">{formatNoDate(date, lang)}</span>
-        <span aria-hidden="true" class="block leading-tight">
-          <strong class:list={['block', range ? 'text-base sm:text-lg' : 'text-xl sm:text-2xl']}>
-            {range ? `${start.getDate()}–${end.getDate()}` : start.getDate()}
-          </strong>
-          {month}
-          {!name.includes(String(start.getFullYear())) && <span class="block">{start.getFullYear()}</span>}
-        </span>
-      </>
-    ) : date}
-  </time>
+  <div class="border-r border-slate-200 pr-2 text-navy tabular-nums">
+    <time datetime={start && formatIsoDate(start)} class="block font-bold leading-tight sm:text-lg">
+      {start && end ? (
+        <>
+          <span class="sr-only">{formatNoDate(date, lang)}</span>
+          <span aria-hidden="true">
+            {range && `${start.getDate()}–`}{shortDate}
+            {!name.includes(String(start.getFullYear())) && ` ${start.getFullYear()}`}
+          </span>
+        </>
+      ) : date}
+    </time>
+    {status === 'upcoming' && <TournamentCountdown date={date} lang={lang} />}
+  </div>
   <div class="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
     <div class="min-w-0">
       <h3 class:list={['leading-tight font-bold wrap-anywhere', !child && 'text-lg sm:text-xl']}>
