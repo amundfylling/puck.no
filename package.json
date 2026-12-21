@@ -39,11 +39,11 @@
     "@astrojs/markdown-remark": "^7.4.0",
     "@astrojs/markdown-satteri": "^0.5.0",
     "@axe-core/playwright": "^4.14.1",
-    "@cloudflare/workers-types": "^5.20261209.1",
-    "@playwright/test": "^1.66.0",
-    "marked": "^18.4.1",
+    "@cloudflare/workers-types": "^5.20261216.1",
+    "@playwright/test": "^1.66.1",
+    "marked": "^18.4.2",
     "turndown": "^7.2.5",
     "typescript": "^6.0.3",
-    "wrangler": "^4.173.1"
+    "wrangler": "^4.176.0"
   }
 }
