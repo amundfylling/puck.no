@@ -12,7 +12,7 @@
  * single address instead (nothing is recorded as sent).
  */
 import { getTextFile } from './github.js';
-import { parseNoDate } from './lib/dates.js';
+import { formatEnglishDate, parseNoDate } from './lib/dates.js';
 import { parseMdText } from './lib/frontmatter.js';
 import { getTournamentConfig } from './lib/tournamentConfig.js';
 
@@ -210,7 +210,7 @@ async function tournamentTexts(env, slug, config) {
   const name = no.name || slug;
   return {
     no: { name, date: config.date, location: no.location || '' },
-    en: { name: en.name || name, date: en.date || config.date, location: en.location || no.location || '' },
+    en: { name: en.name || name, date: formatEnglishDate(en.date || config.date), location: en.location || no.location || '' },
   };
 }
 

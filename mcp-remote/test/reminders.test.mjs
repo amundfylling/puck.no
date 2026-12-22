@@ -6,6 +6,7 @@ import {
   collectRecipients, dueTournaments, isNorwegian, isOsloReminderTime, osloDateKey,
   planReminders, renderReminder, runTournamentReminders,
 } from '../src/reminders.js';
+import { formatEnglishDate } from '../src/lib/dates.js';
 
 const realFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = realFetch; });
@@ -92,6 +93,12 @@ test('email text links the tournament and the unsubscribe page, HTML-escaped', (
   assert.doesNotMatch(mail.html, /<Open>/);
 });
 
+test('English dates cover single days and ranges', () => {
+  assert.equal(formatEnglishDate('17. januar 2026'), '17 January 2026');
+  assert.equal(formatEnglishDate('1.–3. mai 2026'), '1–3 May 2026');
+  assert.equal(formatEnglishDate('kommer senere'), 'kommer senere');
+});
+
 function mockDb(statements) {
   const select = (sql) => {
     if (sql.includes('FROM tournament_settings')) return [];
@@ -168,9 +175,13 @@ test('live mode sends to each recipient and records the sends', async () => {
   const messages = sentBodies.flat();
   const sven = messages.find((m) => m.to[0] === 'sven@example.se');
   assert.match(sven.text, /https:\/\/www\.puck\.no\/en\/turneringer\/norway-open-2027\//);
+  // Tournament dates are stored in Norwegian, also on the English pages.
+  assert.match(sven.text, /takes place on 4 September 2027 in Sandnes/);
+  assert.equal(sven.subject, 'Norway Open 2027 – 4 September 2027');
   assert.equal(sven.headers['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
   const ola = messages.find((m) => m.to[0] === 'Ola@Example.no');
   assert.match(ola.text, /https:\/\/www\.puck\.no\/turneringer\/norway-open-2027\//);
+  assert.match(ola.text, /spilles 4\. september 2027 i Sandnes/);
   const recorded = statements.filter((s) => s.sql.includes('INSERT OR IGNORE INTO reminder_sends'));
   assert.equal(recorded.length, 6);
 });

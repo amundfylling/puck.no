@@ -82,6 +82,7 @@ import awards from '../../data/puck-awards.json';
   const loginError = $('[data-r-login-error]');
   const app = $('[data-r-app]');
   const sw = $<HTMLButtonElement>('[data-r-switch]');
+  const offline = 'Fikk ikke kontakt med serveren.';
   const closeDate = (iso: string) =>
     new Intl.DateTimeFormat('nb-NO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
       .format(new Date(`${iso}T12:00:00Z`));
@@ -182,19 +183,23 @@ import awards from '../../data/puck-awards.json';
     event.preventDefault();
     loginError.classList.add('hidden');
     const password = (login.elements.namedItem('password') as HTMLInputElement).value;
-    const res = await fetch('/api/awards/admin/session', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password }),
-    });
-    if (res.ok) {
-      login.reset();
-      await load();
-    } else {
+    try {
+      const res = await fetch('/api/awards/admin/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      if (res.ok) {
+        await load();
+        login.reset();
+        return;
+      }
       const body = (await res.json().catch(() => ({}))) as { error?: string };
       loginError.textContent = body.error ?? 'Noe gikk galt.';
-      loginError.classList.remove('hidden');
+    } catch {
+      loginError.textContent = offline;
     }
+    loginError.classList.remove('hidden');
   });
 
   sw.addEventListener('click', async () => {
@@ -208,18 +213,30 @@ import awards from '../../data/puck-awards.json';
       });
       if (res.status === 401) return show('login');
       await load();
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        $('[data-r-state]').textContent = body.error ?? 'Noe gikk galt.';
+      }
+    } catch {
+      $('[data-r-state]').textContent = offline;
     } finally {
       sw.disabled = false;
     }
   });
 
   $('[data-r-logout]').addEventListener('click', async () => {
-    await fetch('/api/awards/admin/session', { method: 'DELETE' });
-    show('login');
+    try {
+      const res = await fetch('/api/awards/admin/session', { method: 'DELETE' });
+      if (!res.ok) throw new Error(String(res.status));
+      show('login');
+    } catch {
+      // Still signed in, so do not pretend otherwise by showing the login form.
+      $('[data-r-state]').textContent = 'Kunne ikke logge ut. Prøv igjen.';
+    }
   });
 
   load().catch(() => {
-    loading.textContent = 'Fikk ikke kontakt med serveren.';
+    loading.textContent = offline;
   });
 </script>
 

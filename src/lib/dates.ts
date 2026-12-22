@@ -75,7 +75,7 @@ export function parseNoDate(text: string): Date | null {
 /** First day of a tournament, rather than the range end used for status. */
 export function parseNoStartDate(text: string): Date | null {
   const date = parseNoDate(text);
-  const firstDay = text.match(/^(\d{1,2})\.?\s*[–-]\s*\d{1,2}/);
+  const firstDay = text.match(/^(\d{1,2})\.?\s*[–—-]\s*\d{1,2}/);
   if (date && firstDay) date.setDate(Number(firstDay[1]));
   return date;
 }
@@ -96,7 +96,7 @@ export function formatDate(d: Date, lang: 'no' | 'en'): string {
  */
 export function formatNoDate(text: string, lang: 'no' | 'en'): string {
   if (lang === 'no') return text;
-  const m = text.match(/^(?:(\d{1,2})\s*[.–-]\s*)?(\d{1,2})\.?\s*([a-zæøå]+)\s*(\d{4})$/i);
+  const m = text.trim().match(/^(?:(\d{1,2})\.?\s*[–—-]\s*)?(\d{1,2})\.?\s*([a-zæøå]+)\s*(\d{4})$/i);
   if (!m) return text;
   const month = NO_MONTHS[m[3].toLowerCase()];
   if (month === undefined) return text;

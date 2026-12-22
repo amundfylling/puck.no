@@ -357,6 +357,19 @@ const snapshotTotal = Object.values(snapshotCounts).reduce((total, count) => tot
         }
       };
 
+      // Text, colour, tooltip and what a click does must always follow the same state.
+      const showRegistrationOpen = (slug: string, open: boolean) => {
+        const btn = root.querySelector<HTMLButtonElement>(`[data-open-toggle="${CSS.escape(slug)}"]`);
+        if (!btn) return;
+        btn.dataset.open = String(open);
+        btn.title = open ? 'Klikk for å stenge påmeldingen' : 'Klikk for å åpne påmeldingen';
+        const dot = btn.querySelector('[data-open-dot]')!;
+        dot.classList.toggle('bg-emerald-500', open);
+        dot.classList.toggle('bg-slate-300', !open);
+        dot.classList.toggle('dark:bg-slate-600', !open);
+        btn.querySelector('[data-open-text]')!.textContent = open ? 'Åpen' : 'Stengt';
+      };
+
       const loadOverview = async () => {
         if (loading) return;
         loading = true;
@@ -402,14 +415,7 @@ const snapshotTotal = Object.values(snapshotCounts).reduce((total, count) => tot
             const n = isTeam ? t.teams : t.players;
             cell.textContent = `${n} ${isTeam ? (n === 1 ? 'lag' : 'lag') : n === 1 ? 'spiller' : 'spillere'}`;
           }
-          const dot = root.querySelector(`[data-open-dot="${CSS.escape(slug)}"]`);
-          const text = root.querySelector(`[data-open-text="${CSS.escape(slug)}"]`);
-          if (dot && text) {
-            dot.classList.toggle('bg-emerald-500', t.registrationOpen);
-            dot.classList.toggle('bg-slate-300', !t.registrationOpen);
-            dot.classList.toggle('dark:bg-slate-600', !t.registrationOpen);
-            text.textContent = t.registrationOpen ? 'Åpen' : 'Stengt';
-          }
+          showRegistrationOpen(slug, t.registrationOpen);
           showSyncTime(slug, t.resultsSyncedAt, t.resultStageCount);
         }
 
@@ -539,14 +545,7 @@ const snapshotTotal = Object.values(snapshotCounts).reduce((total, count) => tot
             if (!res.ok) {
               showStatus(data.error ?? `Noe gikk galt (${res.status}).`, true);
             } else {
-              btn.dataset.open = String(next);
-              const dot = btn.querySelector('[data-open-dot]')!;
-              const text = btn.querySelector('[data-open-text]')!;
-              dot.classList.toggle('bg-emerald-500', next);
-              dot.classList.toggle('bg-slate-300', !next);
-              dot.classList.toggle('dark:bg-slate-600', !next);
-              text.textContent = next ? 'Åpen' : 'Stengt';
-              btn.title = next ? 'Klikk for å stenge påmeldingen' : 'Klikk for å åpne påmeldingen';
+              showRegistrationOpen(slug, next);
               showStatus(data.message ?? 'Lagret.');
             }
           } catch {

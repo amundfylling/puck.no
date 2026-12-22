@@ -40,10 +40,10 @@ function enclosure(cover: string): string {
   return `<enclosure url="${SITE}${cover}" length="${length}" type="${type}"/>`;
 }
 
-/** Full post body as HTML with absolute media URLs (for content:encoded). */
+/** Full post body as HTML with absolute URLs, since feed readers have no page to resolve them against. */
 function bodyHtml(post: Post): string {
   const html = marked.parse(post.body ?? '', { async: false });
-  return html.replace(/(src|href)="\/media\//g, `$1="${SITE}/media/`);
+  return html.replace(/(src|href)="\/(?!\/)/g, `$1="${SITE}/`);
 }
 
 export function buildFeed(posts: Post[], lang: Lang): string {

@@ -321,7 +321,11 @@ const configs = Object.fromEntries(views.map(({ entry }) => [entry.data.slug, {
         });
       };
 
+      let latestLoad = 0;
       const load = async (slug: string) => {
+        // A slow answer for a tournament that is no longer selected must not
+        // replace the list (and the edit buttons) of the one that is.
+        const thisLoad = ++latestLoad;
         rows = [];
         render();
         tbody.replaceChildren(emptyRow('Henter påmeldinger …'));
@@ -329,15 +333,18 @@ const configs = Object.fromEntries(views.map(({ entry }) => [entry.data.slug, {
         setTableStatus('');
         try {
           const response = await fetch(`/api/admin/registrations.json?slug=${encodeURIComponent(slug)}`);
+          const data: unknown = response.ok ? await response.json() : null;
+          if (thisLoad !== latestLoad) return;
           if (response.status === 403) {
             tbody.replaceChildren(emptyRow('Ingen tilgang.'));
             setTableStatus('Cloudflare Access-innlogging mangler eller er utløpt.', true);
             return;
           }
           if (!response.ok) throw new Error(String(response.status));
-          rows = (await response.json()) as Row[];
+          rows = data as Row[];
           render();
         } catch {
+          if (thisLoad !== latestLoad) return;
           tbody.replaceChildren(emptyRow('Kunne ikke hente påmeldinger.'));
           setTableStatus('Noe gikk galt mot API-et. Prøv å laste siden på nytt.', true);
         }
@@ -408,7 +415,16 @@ const configs = Object.fromEntries(views.map(({ entry }) => [entry.data.slug, {
             }
           }, 120);
         });
-        input.addEventListener('blur', () => setTimeout(() => matches.classList.add('hidden'), 150));
+        // Pressing a match must not blur the input: the list would close under a
+        // slow click, and the player would be saved as unranked.
+        matches.addEventListener('mousedown', (event) => event.preventDefault());
+        // Close when focus leaves the field and its list, not when Tab moves to a match.
+        const closeWhenLeft = () => setTimeout(() => {
+          const focused = document.activeElement;
+          if (focused !== input && !matches.contains(focused)) matches.classList.add('hidden');
+        }, 150);
+        input.addEventListener('blur', closeWhenLeft);
+        matches.addEventListener('focusout', closeWhenLeft);
         remove.addEventListener('click', () => {
           const min = cfg.playersPerTeam ?? 1;
           if (playerEditors.length <= min) return;

@@ -57,7 +57,7 @@
           const path = new URL(link.getAttribute('href'), location.origin).pathname;
           if (path === prefix || seen.has(path)) continue;
           seen.add(path);
-          const container = link.closest('article, li, section') ?? link.parentElement;
+          const container = link.closest('[data-tournament], article, li') ?? link.parentElement;
           events.push({
             name: normalize(link.textContent, 300),
             url: new URL(path, location.origin).href,

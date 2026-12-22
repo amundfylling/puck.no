@@ -17,6 +17,19 @@ export function parseNoDate(text) {
   return new Date(year, month, day);
 }
 
+const EN_MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+/** "1.–3. mai 2026" → "1–3 May 2026" (same as formatNoDate in src/lib/dates.ts). */
+export function formatEnglishDate(text) {
+  const m = String(text ?? '').trim().match(/^(?:(\d{1,2})\.?\s*[–—-]\s*)?(\d{1,2})\.?\s*([a-zæøå]+)\s*(\d{4})$/i);
+  const month = m && EN_MONTHS[NO_MONTHS[m[3].toLowerCase()]];
+  if (!month) return text;
+  return `${m[1] ? `${Number(m[1])}–` : ''}${Number(m[2])} ${month} ${m[4]}`;
+}
+
 export function endOfDay(d) {
   const c = new Date(d);
   c.setHours(23, 59, 59, 999);

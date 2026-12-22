@@ -9,7 +9,7 @@ import {
   assertRankingLevel, assertTournamentRankingLevel, RANKING_LEVELS, ValidationError,
 } from '../src/lib/validate.js';
 import {
-  assertMediaPathsAvailable, fetchBinary, fileNameFromUrl, hasExpectedFileSignature,
+  assertMediaPathsAvailable, contentTools, fetchBinary, fileNameFromUrl, hasExpectedFileSignature,
   regenerateConfigPreview, TOURNAMENT_PATCHABLE, TOURNAMENT_SYNC_TO_EN, validateDownloadUrl,
 } from '../src/tools/contenttools.js';
 import * as oauth from '../src/oauth.js';
@@ -253,6 +253,49 @@ test('Git writes pin reads and commit parents to one snapshot and use a non-forc
   assert.deepEqual(requests.find((request) => request.url.endsWith('/git/refs/heads/main')).body, {
     sha: 'next-commit', force: false,
   });
+});
+
+test('duplicating a tournament leaves the old results and stream links behind', async () => {
+  const source = (lang) => createMdText({
+    name: 'Norway Open 2026', slug: 'norway-open-2026', lang, date: '5. september 2026', location: 'Sandnes',
+    prices: null, playingSystem: null, status: 'past', playersPerTeam: null, maxSubstitutes: 0,
+    results: { provider: 'sportscorpion', tournamentId: 4711 },
+    resultsUrl: 'https://table-hockey.eu/results/1', streamUrl: 'https://www.youtube.com/watch?v=old',
+  }, 'Tekst');
+  const written = {};
+  const blobs = [];
+  fetchImpl = async (input, init = {}) => {
+    const url = String(input);
+    const body = init.body ? JSON.parse(init.body) : null;
+    if (url.includes('raw.githubusercontent.com')) {
+      if (url.endsWith('/tournament-config.json')) return new Response('{}');
+      if (url.endsWith('/tournaments/norway-open-2026.md')) return new Response(source('no'));
+      if (url.endsWith('/tournaments/en/norway-open-2026.md')) return new Response(source('en'));
+      return new Response('', { status: 404 });
+    }
+    if (url.endsWith('/git/ref/heads/main')) return Response.json({ object: { sha: 'base-sha' } });
+    if (url.endsWith('/git/commits/base-sha')) return Response.json({ tree: { sha: 'base-tree' } });
+    if (url.endsWith('/git/blobs')) return Response.json({ sha: String(blobs.push(body.content) - 1) });
+    if (url.endsWith('/git/trees')) {
+      for (const { path, sha } of body.tree) written[path] = blobs[Number(sha)];
+      return Response.json({ sha: 'tree' });
+    }
+    if (url.endsWith('/git/commits')) return Response.json({ sha: 'commit', html_url: 'https://github.example/commit' });
+    if (url.endsWith('/git/refs/heads/main')) return new Response(null, { status: 204 });
+    throw new Error(`unexpected fetch: ${url}`);
+  };
+
+  await contentTools.find((tool) => tool.name === 'duplicate_tournament').run(
+    { ...env, GITHUB_TOKEN: 'test' },
+    { sourceSlug: 'norway-open-2026', newSlug: 'norway-open-2027', newDate: '4. september 2027', newName: 'Norway Open 2027' },
+  );
+  for (const path of ['src/content/tournaments/norway-open-2027.md', 'src/content/tournaments/en/norway-open-2027.md']) {
+    const { data, body } = parseMdText(written[path]);
+    assert.equal(data.date, '4. september 2027');
+    assert.equal(data.location, 'Sandnes');
+    assert.match(body, /Tekst/);
+    for (const key of ['results', 'resultsUrl', 'streamUrl']) assert.equal(key in data, false, `${path}: ${key}`);
+  }
 });
 
 test('Git CAS conflicts fail visibly instead of overwriting a concurrent edit', async () => {

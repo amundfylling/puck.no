@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { tournamentCountdown, tournamentDayStatus } from '../../src/lib/dates.ts';
+import { formatNoDate, tournamentCountdown, tournamentDayStatus } from '../../src/lib/dates.ts';
 
 test('Norway Open becomes ongoing at Norwegian midnight and past the following midnight', () => {
   const status = (instant) => tournamentDayStatus('5. september 2026', new Date(instant));
@@ -48,4 +48,12 @@ test('countdown follows the first and last day of a multi-day event', () => {
   assert.equal(label('2027-05-02T22:00:00Z'), 'Pågår');
   assert.equal(label('2027-05-03T22:00:00Z'), '');
   assert.equal(tournamentCountdown('TBA', 'en'), '');
+});
+
+test('dates are translated on English pages, including the range format the CMS recommends', () => {
+  assert.equal(formatNoDate('5. september 2026', 'en'), '5 September 2026');
+  for (const date of ['1.–3. mai 2026', '1–3. mai 2026', '1.-3. mai 2026', '1—3 mai 2026']) {
+    assert.equal(formatNoDate(date, 'en'), '1–3 May 2026');
+    assert.equal(formatNoDate(date, 'no'), date);
+  }
 });

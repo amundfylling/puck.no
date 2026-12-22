@@ -354,13 +354,15 @@ function initializeEditor(root: HTMLElement) {
       const style = pathStyle(path);
       return `<path d="${illustrationPathData(path.points, path.curve)}" fill="none" stroke="${style.stroke}" stroke-width="${style.width}" stroke-dasharray="${style.dash}" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#editor-arrowhead)" vector-effect="non-scaling-stroke" pointer-events="none" />`;
     }).join('');
+    const pathHitMarkup = scene.paths.map((path) => (
+      `<path data-path-id="${path.id}" d="${illustrationPathData(path.points, path.curve)}" fill="none" stroke="transparent" stroke-width="22" pointer-events="stroke" vector-effect="non-scaling-stroke" />`
+    )).join('');
     const pathOverlayMarkup = scene.paths.map((path) => {
       const selected = path.id === selectedPathId;
       const handles = selected
         ? path.points.map(([x, y], index) => `<circle data-point-index="${index}" data-path-id="${path.id}" cx="${x}" cy="${y}" r="7" fill="#fff" stroke="#c8102e" stroke-width="2" vector-effect="non-scaling-stroke" />`).join('')
         : '';
       return `<g>
-        <path data-path-id="${path.id}" d="${illustrationPathData(path.points, path.curve)}" fill="none" stroke="transparent" stroke-width="22" pointer-events="stroke" vector-effect="non-scaling-stroke" />
         <circle data-label="true" data-path-id="${path.id}" cx="${path.label[0]}" cy="${path.label[1]}" r="11" fill="#101820" stroke="${selected ? '#c8102e' : '#fff'}" stroke-width="${selected ? 2.5 : 1.5}" vector-effect="non-scaling-stroke" />
         <text x="${path.label[0]}" y="${path.label[1]}" fill="#fff" font-family="Geist,system-ui,sans-serif" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="central" pointer-events="none">${path.step}</text>
         ${handles}
@@ -374,6 +376,8 @@ function initializeEditor(root: HTMLElement) {
     const grid = gridToggle.checked
       ? `<rect width="415" height="720" fill="url(#editor-grid)" pointer-events="none" />`
       : '';
+    // Arrows usually start at a player, so numbers and handles must lie above the
+    // players' invisible hit areas. Otherwise a click on them picks the player.
     svg.innerHTML = `<defs>
       <marker id="editor-arrowhead" markerWidth="5" markerHeight="5" refX="4.2" refY="2.5" orient="auto" markerUnits="strokeWidth"><path d="M0 0 5 2.5 0 5Z" fill="context-stroke" /></marker>
       <filter id="editor-player-shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#101820" flood-opacity="0.45" /></filter>
@@ -382,7 +386,7 @@ function initializeEditor(root: HTMLElement) {
     </defs>
     <rect width="415" height="720" fill="#526f78" />
     <image href="${RINK_ASSET}" x="0" y="0" width="415" height="720" draggable="false" />
-    ${grid}${selectedGuideMarkup}${pathMarkup}${playerMarkup}${pathOverlayMarkup}${temporary}${playerHitMarkup}`;
+    ${grid}${selectedGuideMarkup}${pathMarkup}${playerMarkup}${pathHitMarkup}${playerHitMarkup}${pathOverlayMarkup}${temporary}`;
     finishButton.classList.toggle('hidden', !curvedTool);
     cancelButton.classList.toggle('hidden', !curvedTool);
     finishButton.disabled = drawingPoints.length < (tool === 'wall' ? 3 : 2);
@@ -583,6 +587,8 @@ function initializeEditor(root: HTMLElement) {
   });
 
   svg.addEventListener('pointercancel', () => {
+    // An interrupted drag is neither saved nor undoable, so put it back.
+    if (drag?.moved) scene = JSON.parse(drag.before) as IllustrationScene;
     lineStart = null;
     drawingPoints = [];
     previewPoint = null;
@@ -792,6 +798,7 @@ function initializeEditor(root: HTMLElement) {
     clearSelection();
     history = [];
     future = [];
+    restoreReview();
     render();
     announce('Det lokale utkastet er forkastet.');
   });
@@ -806,7 +813,9 @@ function initializeEditor(root: HTMLElement) {
       event.shiftKey ? redo() : undo();
       return;
     }
-    if (editingText) return;
+    // Leave browser shortcuts such as Ctrl/Cmd+C alone. AltGr counts as Ctrl+Alt
+    // on Windows and is needed to type [ and ] on a Norwegian keyboard.
+    if (editingText || ((event.metaKey || event.ctrlKey) && !event.altKey)) return;
     if (event.key === 'Escape') {
       cancelDrawing();
       setTool('select');
