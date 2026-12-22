@@ -16,7 +16,7 @@ import {
   maskEmail, maskPhone, ValidationError,
 } from '../src/lib/validate.js';
 import {
-  registerTournamentTools, TOURNAMENT_PATCHABLE, TOURNAMENT_SYNC_TO_EN,
+  fieldsForCopy, registerTournamentTools, TOURNAMENT_PATCHABLE, TOURNAMENT_SYNC_TO_EN,
 } from '../src/tools/tournaments.js';
 import { CommandError } from '../src/lib/run.js';
 import { csvField } from '../src/tools/registrations.js';
@@ -187,6 +187,14 @@ test('tournament MCP schemas and handlers enforce rankingLevel and English sync'
   assert.match(invalidIndividual.content[0].text, /bare tillatt for lagturneringer/);
   assert.ok(TOURNAMENT_PATCHABLE.includes('rankingLevel'));
   assert.ok(TOURNAMENT_SYNC_TO_EN.includes('rankingLevel'));
+});
+
+test('duplicating a tournament leaves the old results and stream links behind', () => {
+  assert.deepEqual(fieldsForCopy({
+    name: 'Norway Open 2026', location: 'Sandnes',
+    results: { provider: 'sportscorpion', tournamentId: 4711 },
+    resultsUrl: 'https://table-hockey.eu/results/1', streamUrl: 'https://www.youtube.com/watch?v=old',
+  }), { name: 'Norway Open 2026', location: 'Sandnes' });
 });
 
 test('ITHF ranking parser keeps total points separate and rejects missing Player_Value', () => {

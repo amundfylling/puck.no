@@ -1,11 +1,18 @@
 (function () {
   'use strict';
 
+  // Both the query and the texts are folded, so a search finds a move however
+  // it is spelled: «lillstovel» = «Lillstøvel», «pasning» = the «passning» used
+  // in many descriptions, and British «centre» = «center».
   const normalize = (value) =>
     value
       .normalize('NFD')
       .replace(/\p{Diacritic}/gu, '')
       .toLocaleLowerCase()
+      .replaceAll('ø', 'o')
+      .replaceAll('æ', 'ae')
+      .replaceAll('centre', 'center')
+      .replace(/(\p{L})\1+/gu, '$1')
       .trim();
 
   function initCatalogue(root) {

@@ -24,7 +24,7 @@ const registration = registrationOpen
   : (lang === 'en' ? 'Registration closed' : 'Påmelding stengt');
 ---
 
-<div class:list={[
+<div data-tournament={slug} class:list={[
   'relative grid grid-cols-[6.5rem_minmax(0,1fr)_auto] items-center gap-x-3 border-b border-slate-200 py-4 text-navy hover:bg-ice sm:grid-cols-[7.5rem_minmax(0,1fr)_auto] sm:gap-x-6',
   child && 'ml-4 border-l-2 pl-2 sm:ml-10',
 ]}>

@@ -66,6 +66,9 @@ const { title, file, durationHint, lang } = Astro.props;
     const current = root.querySelector<HTMLElement>('[data-current]')!;
     const duration = root.querySelector<HTMLElement>('[data-duration]')!;
     let seeking = false;
+    // The file is not loaded before play, so its length is unknown until then.
+    // Keep a position chosen early and jump to it once the length is known.
+    let pendingSeek: number | null = null;
 
     function setPlaying(playing: boolean) {
       iconPlay.classList.toggle('hidden', playing);
@@ -80,7 +83,11 @@ const { title, file, durationHint, lang } = Astro.props;
       if (audio.paused) {
         // one timer at a time
         for (const p of players) if (p.audio !== audio) p.audio.pause();
-        void audio.play();
+        if (audio.error) audio.load();
+        audio.play().catch(() => {
+          // A failed download must give the play button back, so it can be retried.
+          if (audio.error) audio.pause();
+        });
       } else {
         audio.pause();
       }
@@ -93,7 +100,10 @@ const { title, file, durationHint, lang } = Astro.props;
       current.textContent = '0:00';
     });
     audio.addEventListener('loadedmetadata', () => {
-      if (Number.isFinite(audio.duration)) duration.textContent = fmt(audio.duration);
+      if (!Number.isFinite(audio.duration)) return;
+      duration.textContent = fmt(audio.duration);
+      if (pendingSeek !== null) audio.currentTime = pendingSeek * audio.duration;
+      pendingSeek = null;
     });
     audio.addEventListener('timeupdate', () => {
       if (!seeking && Number.isFinite(audio.duration)) {
@@ -101,16 +111,23 @@ const { title, file, durationHint, lang } = Astro.props;
       }
       current.textContent = fmt(audio.currentTime);
     });
-    progress.addEventListener('pointerdown', () => (seeking = true));
+    // A press that does not change the value, or a touch that turns into a page
+    // scroll, never fires `change`. Always let go when the pointer does.
+    const stopSeeking = () => setTimeout(() => (seeking = false));
+    progress.addEventListener('pointerdown', () => {
+      seeking = true;
+      window.addEventListener('pointerup', stopSeeking, { once: true });
+      window.addEventListener('pointercancel', stopSeeking, { once: true });
+    });
     progress.addEventListener('input', () => {
       if (Number.isFinite(audio.duration)) {
         current.textContent = fmt((Number(progress.value) / 1000) * audio.duration);
       }
     });
     progress.addEventListener('change', () => {
-      if (Number.isFinite(audio.duration)) {
-        audio.currentTime = (Number(progress.value) / 1000) * audio.duration;
-      }
+      const position = Number(progress.value) / 1000;
+      if (Number.isFinite(audio.duration)) audio.currentTime = position * audio.duration;
+      else pendingSeek = position;
       seeking = false;
     });
 

@@ -381,7 +381,8 @@ const visibleCount = isTeam ? playersPerTeam! : 1;
       list.addEventListener('pointercancel', release);
       input.addEventListener('blur', () =>
         setTimeout(() => {
-          if (!pressingList) close();
+          // Back in the field already: the open list belongs to the new search.
+          if (!pressingList && document.activeElement !== input) close();
         }, 150),
       );
       document.addEventListener('pointerdown', (e) => {
@@ -458,7 +459,8 @@ const visibleCount = isTeam ? playersPerTeam! : 1;
         const rm = row.querySelector<HTMLElement>('[data-remove-row]');
         if (rm) rm.classList.toggle('hidden', active[active.length - 1] !== i || active.length <= minRows);
       });
-      if (addBtn) addBtn.classList.toggle('hidden', active.length >= rows.length);
+      // The hidden attribute, since .btn-outline overrides the hidden class.
+      if (addBtn) addBtn.hidden = active.length >= rows.length;
     }
     addBtn?.addEventListener('click', () => {
       const next = rows.findIndex((_, i) => !active.includes(i));

@@ -190,6 +190,11 @@ async function updateTournament(args) {
   );
 }
 
+/** Result and stream links belong to the event that was played, never to a copy with a new date. */
+export function fieldsForCopy({ results, resultsUrl, streamUrl, ...rest }) {
+  return rest;
+}
+
 async function duplicateTournament(args) {
   const { sourceSlug, newSlug, newDate } = args;
   assertSlug(newSlug, 'ny slug');
@@ -204,7 +209,7 @@ async function duplicateTournament(args) {
   assertTeamRule(data.playersPerTeam ?? null, data.maxSubstitutes ?? 0);
   assertTournamentRankingLevel(data.playersPerTeam ?? null, data.rankingLevel ?? null);
   createMd(dst.no, {
-    ...data,
+    ...fieldsForCopy(data),
     name: args.newName ?? data.name,
     slug: newSlug,
     date: newDate,
@@ -215,7 +220,7 @@ async function duplicateTournament(args) {
   if (src.en) {
     const en = readMd(src.en);
     createMd(`${PATHS.tournamentsEnDir}/${newSlug}.md`, {
-      ...en.data,
+      ...fieldsForCopy(en.data),
       name: args.newEnglishName ?? en.data.name,
       slug: newSlug,
       lang: 'en',
