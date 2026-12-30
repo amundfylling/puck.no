@@ -2,7 +2,7 @@
 title: "Annual meeting minutes"
 slug: "årsmøter"
 lang: "en"
-description: null
+description: "Minutes from the annual meetings of the Norwegian Table Hockey Association, collected as PDFs."
 seoTitle: "Annual meeting minutes | Bordhockeyforbundet"
 menuOrder: 11
 ---

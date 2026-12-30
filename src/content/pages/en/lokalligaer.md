@@ -2,8 +2,8 @@
 title: "Local leagues"
 slug: "lokalligaer"
 lang: "en"
-description: null
-seoTitle: "Local leagues | Bordhockeyforbundet"
+description: "Play table hockey every week in the Bergen or Jæren league. Find the contact person and group, and see how to join."
+seoTitle: "Table hockey in Bergen and Jæren | Bordhockeyforbundet"
 menuOrder: 2
 ---
 

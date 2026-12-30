@@ -2,8 +2,8 @@
 title: "Ressurser"
 slug: "ressurser"
 lang: "no"
-description: null
-seoTitle: "Ressurser | Bordhockeyforbundet"
+description: "Timere, verdensranking og lenker til det internasjonale bordhockeyforbundet ITHF, samlet for norske bordhockeyspillere."
+seoTitle: "Ressurser for bordhockeyspillere | Bordhockeyforbundet"
 menuOrder: 6
 ---
 

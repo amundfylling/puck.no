@@ -2,8 +2,8 @@
 title: "Spill bordhockey"
 slug: "services-1"
 lang: "no"
-description: null
-seoTitle: "Spill bordhockey | Bordhockeyforbundet"
+description: "Vil du spille bordhockey? Finn ukentlige lokalligaer i Bergen og på Kvernaland, læringsressurser for nybegynnere og turneringer som er åpne for alle."
+seoTitle: "Spill bordhockey i Norge | Bordhockeyforbundet"
 menuOrder: 1
 ---
 

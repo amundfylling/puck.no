@@ -2,7 +2,7 @@
 title: "Referat fra årsmøter"
 slug: "årsmøter"
 lang: "no"
-description: null
+description: "Referater fra årsmøtene i Norges Bordhockeyforbund, samlet som PDF-er."
 seoTitle: "Referat fra årsmøter | Bordhockeyforbundet"
 menuOrder: 11
 ---

@@ -2,8 +2,8 @@
 title: "Bildegallerier"
 slug: "bilder"
 lang: "no"
-description: null
-seoTitle: "Bildegallerier | Bordhockeyforbundet"
+description: "Bilder fra bordhockeyturneringer i Norge, blant annet Norway Open og VM 2023."
+seoTitle: "Bilder fra bordhockeyturneringer | Bordhockeyforbundet"
 menuOrder: 9
 ---
 # Bildegallerier

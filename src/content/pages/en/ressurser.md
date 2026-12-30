@@ -2,8 +2,8 @@
 title: "Resources"
 slug: "ressurser"
 lang: "en"
-description: null
-seoTitle: "Resources | Bordhockeyforbundet"
+description: "Match timers, the world ranking and links to the International Table Hockey Federation (ITHF), collected for table hockey players."
+seoTitle: "Table hockey resources | Bordhockeyforbundet"
 menuOrder: 6
 ---
 

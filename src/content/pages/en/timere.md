@@ -2,8 +2,8 @@
 title: "Timers"
 slug: "timere"
 lang: "en"
-description: null
-seoTitle: "Timers | Bordhockeyforbundet"
+description: "Play timers for 5-minute table hockey matches, with music and start and end signals. Used at Norwegian tournaments and local leagues."
+seoTitle: "Table hockey match timers | Bordhockeyforbundet"
 menuOrder: 7
 ---
 # Timers
