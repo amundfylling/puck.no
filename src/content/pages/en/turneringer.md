@@ -2,8 +2,8 @@
 title: "Tournaments"
 slug: "turneringer"
 lang: "en"
-description: null
-seoTitle: "Tournaments | Bordhockeyforbundet"
+description: "Upcoming and past table hockey tournaments in Norway, with dates, venues, registration and players."
+seoTitle: "Table hockey tournaments in Norway | Bordhockeyforbundet"
 menuOrder: 4
 ---
 # Tournaments

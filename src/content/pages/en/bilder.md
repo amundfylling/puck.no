@@ -2,8 +2,8 @@
 title: "Image galleries"
 slug: "bilder"
 lang: "en"
-description: null
-seoTitle: "Image galleries | Bordhockeyforbundet"
+description: "Photos from table hockey tournaments in Norway, including Norway Open and the 2023 World Championship."
+seoTitle: "Table hockey tournament photos | Bordhockeyforbundet"
 menuOrder: 9
 ---
 # Image galleries

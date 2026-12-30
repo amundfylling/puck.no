@@ -186,7 +186,14 @@ dist/                    # build output (git-ignored)
 - SEO: per-page `<title>`/meta description from `src/data/seo.json`
   (fallback: frontmatter), canonical, OG, hreflang no/en pairs
   (x-default → no), `@astrojs/sitemap`, JSON-LD SportsEvent on tournament
-  pages + SportsOrganization on the front page.
+  pages, BlogPosting on news posts and WebSite + SportsOrganization on the
+  front page (`lib/structured-data.ts`). Tournament titles and descriptions
+  are generated from the frontmatter in `lib/tournament-seo.ts`. On
+  `/turneringer/` and `/bilder/` the page `description` is also the visible
+  lead.
+- Redirects: `public/_redirects` also maps the old Joomla, Puckwiki and
+  guestbook addresses to their current pages. Keep exact rules above the `*`
+  rules; Pages allows only 100 rules after the first `*` rule.
 - Analytics: `CloudflareAnalytics.astro` renders only when
   `PUBLIC_CLOUDFLARE_ANALYTICS_TOKEN` is set.
 

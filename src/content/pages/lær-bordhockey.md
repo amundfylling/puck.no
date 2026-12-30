@@ -2,8 +2,8 @@
 title: "Lær bordhockey"
 slug: "lær-bordhockey"
 lang: "no"
-description: null
-seoTitle: "Lær bordhockey | Bordhockeyforbundet"
+description: "Lær bordhockey fra grunnen av med videoserie om grunnleggende teknikk og en oversikt over kombinasjoner, også for nybegynnere."
+seoTitle: "Lær å spille bordhockey | Bordhockeyforbundet"
 menuOrder: 3
 ---
 

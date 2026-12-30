@@ -2,8 +2,8 @@
 title: "Timere"
 slug: "timere"
 lang: "no"
-description: null
-seoTitle: "Timere | Bordhockeyforbundet"
+description: "Spill av timere til bordhockeykamper på 5 minutter, med musikk og start- og sluttsignal. Brukt på norske turneringer og i lokalligaer."
+seoTitle: "Timere til bordhockeykamper | Bordhockeyforbundet"
 menuOrder: 7
 ---
 # Timere

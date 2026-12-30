@@ -9,6 +9,7 @@ import TournamentResults from '../../components/TournamentResults.astro';
 import { tournamentHasStarted, tournamentImage, tournamentStatus } from '../../lib/content';
 import { formatIsoDate, formatNoDate, parseNoDate } from '../../lib/dates';
 import { seoForContent } from '../../lib/seo';
+import { tournamentSeo } from '../../lib/tournament-seo';
 import { t } from '../../lib/i18n';
 import registrations from '../../data/registrations-snapshot.json';
 import type { GetStaticPaths } from 'astro';
@@ -33,15 +34,23 @@ const date = parseNoDate(entry.data.date);
 const isoDate = date ? formatIsoDate(date) : undefined;
 const results = entry.data.results;
 const path = `/turneringer/${entry.data.slug}`;
-const seo = seoForContent(path, {
-  title: `${entry.data.name} | Bordhockeyforbundet`,
-});
 const players =
   (registrations.tournaments as Record<string, Player[]>)[entry.data.slug]?.filter(
     (p) => p.name && p.name.toLowerCase() !== 'name',
   ) ?? [];
 const priceList = entry.data.prices?.split(';').map((s) => s.trim()).filter(Boolean) ?? [];
 const hasSchedule = /^# Tidsskjema\s*$/m.test(entry.body ?? '');
+const seo = seoForContent(path, tournamentSeo({
+  lang: 'no',
+  name: entry.data.name,
+  date: formatNoDate(entry.data.date, 'no'),
+  location: entry.data.location,
+  upcoming: status === 'upcoming',
+  registrationOpen,
+  hasSchedule,
+  hasPrices: priceList.length > 0,
+  hasResults: Boolean(results ?? entry.data.resultsUrl),
+}));
 
 const allTournaments = await getCollection('tournaments', (t) => !t.data.draft && t.data.lang === 'no');
 const parentEntry = entry.data.parent

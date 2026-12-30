@@ -2,8 +2,8 @@
 title: "Lokalligaer"
 slug: "lokalligaer"
 lang: "no"
-description: null
-seoTitle: "Lokalligaer | Bordhockeyforbundet"
+description: "Spill bordhockey hver uke i Bergensligaen eller Jærligaen. Finn kontaktperson og gruppe, og se hvordan du blir med."
+seoTitle: "Bordhockey i Bergen og på Jæren | Bordhockeyforbundet"
 menuOrder: 2
 ---
 

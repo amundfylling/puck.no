@@ -6,6 +6,7 @@ import { getImage } from 'astro:assets';
 import heroImg from '../assets/images/hero.png';
 import { getPosts, getTournamentsSorted, groupByParent } from '../lib/content';
 import { seoForContent } from '../lib/seo';
+import { organizationJsonLd, websiteJsonLd } from '../lib/structured-data';
 import { assertDedicatedBodyUnchanged } from '../lib/dedicated-body';
 
 const entry = await getEntry('pages', 'index');
@@ -21,18 +22,6 @@ const schedule = families.flatMap(({ main, children }) => [
 
 // Dedicated 1200x630 og:image (cropped from the hero) for the front page.
 const og = await getImage({ src: heroImg, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'SportsOrganization',
-  name: 'Norges Bordhockeyforbund',
-  alternateName: 'NBHF',
-  url: 'https://www.puck.no/',
-  logo: 'https://www.puck.no/favicon.png',
-  sport: 'Table hockey',
-  email: 'amund.fylling@puck.no',
-  address: { '@type': 'PostalAddress', addressCountry: 'NO' },
-};
 ---
 
 <BaseLayout
@@ -43,7 +32,7 @@ const jsonLd = {
   noUrl="/"
   enUrl="/en"
   ogImage={og.src}
-  jsonLd={jsonLd}
+  jsonLd={[websiteJsonLd, organizationJsonLd]}
 >
   <HomePage lang="no" entry={entry} posts={posts} upcoming={schedule} />
 </BaseLayout>

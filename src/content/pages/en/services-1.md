@@ -2,8 +2,8 @@
 title: "Play table hockey"
 slug: "services-1"
 lang: "en"
-description: null
-seoTitle: "Play table hockey | Bordhockeyforbundet"
+description: "Want to play table hockey in Norway? Find weekly local leagues in Bergen and Kvernaland, resources for beginners and tournaments open to everyone."
+seoTitle: "Play table hockey in Norway | Bordhockeyforbundet"
 menuOrder: 1
 ---
 

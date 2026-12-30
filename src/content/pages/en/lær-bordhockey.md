@@ -2,8 +2,8 @@
 title: "Learn table hockey"
 slug: "lær-bordhockey"
 lang: "en"
-description: null
-seoTitle: "Learn table hockey | Bordhockeyforbundet"
+description: "Learn table hockey from scratch with a video series on basic technique and a catalogue of combinations, including ones for beginners."
+seoTitle: "Learn to play table hockey | Bordhockeyforbundet"
 menuOrder: 3
 ---
 

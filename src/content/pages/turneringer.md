@@ -2,8 +2,8 @@
 title: "Turneringer"
 slug: "turneringer"
 lang: "no"
-description: null
-seoTitle: "Turneringer | Bordhockeyforbundet"
+description: "Kommende og tidligere bordhockeyturneringer i Norge, med datoer, steder, påmelding og deltakere."
+seoTitle: "Bordhockeyturneringer i Norge | Bordhockeyforbundet"
 menuOrder: 4
 ---
 # Turneringer
