@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "check-links": "node scripts/check-links.mjs",
+    "search-console": "node scripts/search-console.mjs",
     "check:illustrations": "node scripts/check-illustrations.mjs",
     "illustration:draft": "node scripts/create-illustration-draft.mjs",
     "illustration:migrate": "node scripts/migrate-legacy-illustrations.mjs",
