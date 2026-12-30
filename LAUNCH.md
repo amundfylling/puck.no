@@ -363,6 +363,22 @@ postene må kontrolleres mot nyeste utgave ved en senere endring.
 4. Tilbake i Search Console → **Verify**.
 5. **Sitemaps** → send inn `https://www.puck.no/sitemap-index.xml`.
 
+### Uten nettleser (anbefalt)
+
+Med en tjenestekonto kan en utvikler eller Claude gjøre alt dette og hente
+søkedata senere, uten at noen logger inn i Search Console.
+
+1. Lag et prosjekt i https://console.cloud.google.com og slå på
+   **Google Search Console API** og **Google Site Verification API**.
+2. Lag en tjenestekonto uten roller, og lag en JSON-nøkkel til den.
+3. Legg hele nøkkelfilen i miljøvariabelen `GOOGLE_SERVICE_ACCOUNT_JSON`, med
+   enkle anførselstegn rundt. Repoet er åpent, så nøkkelen skal aldri inn her.
+4. `npm run search-console -- record` skriver ut TXT-verdien. Legg den inn i
+   Cloudflare som i punkt 3 over.
+5. `npm run search-console -- setup --owner <din Google-adresse>` verifiserer
+   domenet, legger til eiendommen, sender inn sitemapet og gir deg tilgang.
+6. `npm run search-console -- report --days 28` viser søk, sider og sitemap.
+
 ## B5. Etter lansering (sjekkliste)
 
 Gjenta hele A8-sjekklisten på https://www.puck.no. I tillegg:

@@ -51,6 +51,8 @@ bilingual: Norwegian (default, at `/...`) and English (at `/en/...`).
   - `npm run check` — `astro check` (must stay 0 errors / 0 warnings)
   - `npm run check-links` — crawls `dist/` and fails on any broken internal
     link (honours `public/_redirects` sources; run after a build)
+  - `npm run search-console` — Google Search Console setup and reports via
+    `GOOGLE_SERVICE_ACCOUNT_JSON` (LAUNCH.md B4); never commit the key or a report
 
 ## Repository structure
 
@@ -117,6 +119,7 @@ scripts/
                          # (committed fallback) + public/ranking.json (served)
   optimize-media.mjs     # prebuild step 2: image pipeline (see "Media pipeline")
   check-links.mjs        # dist link checker
+  search-console.mjs     # Google Search Console setup and reports
   seed-d1.mjs            # "participants export wix.csv" (git-ignored) -> seed SQL
                          # + regenerates registrations-snapshot.json (public fields)
 media-originals/         # ORIGINAL images (git-ignored, local disk only)
