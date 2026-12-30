@@ -9,6 +9,10 @@ menuOrder: 3
 
 ## Have you never played table hockey before?
 
+The beginner guide explains which game to get, the main rules and the first exercises.
+
+[Beginner guide](/en/beginner-guide/)
+
 Brent Plast Bordhockeyklubb has made a video series that covers the fundamentals of table hockey. This will definitely kickstart your table hockey career!
 
 [Videos](/en/lær-bordhockey-videoer)

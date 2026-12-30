@@ -19,6 +19,7 @@ function buildNavItems(lang: Lang): NavItem[] {
         href: p('/spill-bordhockey'),
         children: [
           { label: 'Local leagues', href: p('/lokalligaer') },
+          { label: 'Beginner guide', href: p('/beginner-guide') },
           { label: 'Learn table hockey', href: p('/lær-bordhockey') },
         ],
       },
@@ -58,6 +59,7 @@ function buildNavItems(lang: Lang): NavItem[] {
       href: '/spill-bordhockey',
       children: [
         { label: 'Lokalligaer', href: '/lokalligaer' },
+        { label: 'Nybegynnerguide', href: '/nybegynnerguide' },
         { label: 'Lær bordhockey', href: '/lær-bordhockey' },
       ],
     },
@@ -235,6 +237,7 @@ export const postMirrorsEnToNo: Record<string, string> = Object.fromEntries(
 /** Static page slug pairs when the Norwegian and English routes differ. */
 export const pageMirrorsNoToEn: Record<string, string> = {
   personvern: 'privacy',
+  nybegynnerguide: 'beginner-guide',
 };
 export const pageMirrorsEnToNo: Record<string, string> = Object.fromEntries(
   Object.entries(pageMirrorsNoToEn).map(([no, en]) => [en, no]),

@@ -9,6 +9,10 @@ menuOrder: 3
 
 ## Har du aldri spilt bordhockey før?
 
+Nybegynnerguiden forklarer hvilket spill du bør ha, de viktigste reglene og de første øvelsene.
+
+[Nybegynnerguide](/nybegynnerguide/)
+
 Brent Plast Bordhockeyklubb har laget en videoserie som går gjennom det grunnleggende i bordhockey. Dette vil definitivt gi en kickstart på din bordhockeykarriere!
 
 [Videoer](/lær-bordhockey-videoer)
