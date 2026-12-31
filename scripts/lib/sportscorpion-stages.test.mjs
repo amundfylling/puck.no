@@ -29,6 +29,17 @@ test('parses stage ids, provider names, order and result types', () => {
   ]);
 });
 
+test('names parallel stages that share one numbered cell', () => {
+  const parallel = `
+    <table class="sTable stages-table">
+      <tr><td class="stage-gr" rowspan="2">3</td><td>Division B</td><td>Finished</td>
+        <td><a href="/eng/tournament/stage/23894/results/">Tables</a></td></tr>
+      <tr><td>Final group</td><td>Finished</td>
+        <td><a href="/eng/tournament/stage/23893/results/">Tables</a></td></tr>
+    </table>`;
+  assert.deepEqual(parseSportScorpionStages(parallel).map((stage) => stage.name), ['Division B', 'Final group']);
+});
+
 test('ignores unrelated or incomplete markup and validates snapshots', () => {
   assert.deepEqual(parseSportScorpionStages('<table><tr><td>Other</td></tr></table>'), []);
   assert.equal(validateSportScorpionSnapshot({ 8171: parseSportScorpionStages(html) }), true);

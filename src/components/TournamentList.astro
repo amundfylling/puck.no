@@ -22,6 +22,10 @@ const past = views.filter((v) => v.status === 'past');
 const allSlugs = new Set(views.map((v) => v.entry.data.slug));
 const upcomingFamilies = groupByParent(upcoming, allSlugs);
 const pastFamilies = groupByParent(past, allSlugs);
+const pastYears = [...new Set(pastFamilies.map(({ main }) => main.date?.getFullYear() ?? null))].map((year) => ({
+  year,
+  families: pastFamilies.filter(({ main }) => (main.date?.getFullYear() ?? null) === year),
+}));
 ---
 
 <section class="page-shell pt-6 sm:pt-12">
@@ -43,20 +47,34 @@ const pastFamilies = groupByParent(past, allSlugs);
     {upcomingFamilies.map(({ main, children }) => (
       <>
         <TournamentCard view={main} lang={lang} />
-        {children.map((item) => <TournamentCard view={item} lang={lang} child />)}
+        {children.map((item) => <TournamentCard view={item} lang={lang} child parentLocation={main.entry.data.location} />)}
       </>
     ))}
   </section>
 
   {past.length > 0 && (
     <section class="mt-8 sm:mt-12" aria-labelledby="past-tournaments">
-      <h2 id="past-tournaments" class="border-b border-slate-200 pb-3 text-xl font-bold text-navy sm:text-2xl">
+      <h2 id="past-tournaments" class="text-xl font-bold text-navy sm:text-2xl">
         {t(lang, 'pastTournaments')}
       </h2>
-      {pastFamilies.map(({ main, children }) => (
+      {pastYears.map(({ year, families }) => (
         <>
-          <TournamentCard view={main} lang={lang} />
-          {children.map((item) => <TournamentCard view={item} lang={lang} child />)}
+          {year && <h3 class="mt-6 border-b border-slate-200 pb-2 text-lg font-bold tabular-nums text-slate-600">{year}</h3>}
+          {families.map(({ main, children }) => (
+            <>
+              <TournamentCard view={main} lang={lang} headingLevel={year ? 4 : 3} hideYear={Boolean(year)} />
+              {children.map((item) => (
+                <TournamentCard
+                  view={item}
+                  lang={lang}
+                  child
+                  headingLevel={year ? 4 : 3}
+                  hideYear={item.date?.getFullYear() === year}
+                  parentLocation={main.entry.data.location}
+                />
+              ))}
+            </>
+          ))}
         </>
       ))}
     </section>
