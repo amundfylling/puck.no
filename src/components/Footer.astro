@@ -17,9 +17,9 @@ const shortName = lang === 'en' ? 'NTHF' : 'NBHF';
 
 <footer class="mt-16 bg-navy text-white">
   <div
-    class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]"
+    class="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr] lg:gap-10 lg:py-12"
   >
-    <div>
+    <div class="col-span-2 lg:col-span-1">
       <a href={home} class="flex min-h-11 items-center gap-3 no-underline">
         <img
           src="/media/images/nbhf-logo.png"
@@ -52,7 +52,7 @@ const shortName = lang === 'en' ? 'NTHF' : 'NBHF';
               {group.label}
             </a>
           </p>
-          <ul class="mt-3 space-y-1.5 text-sm">
+          <ul class="text-sm">
             {group.children!.map((child) => (
               <li>
                 <a
@@ -71,10 +71,10 @@ const shortName = lang === 'en' ? 'NTHF' : 'NBHF';
     }
 
     <nav aria-label={t(lang, 'shortcuts')}>
-      <p class="text-xs font-bold uppercase tracking-wider text-slate-400">
+      <p class="flex min-h-11 items-center text-xs font-bold uppercase tracking-wider text-slate-400">
         {t(lang, 'shortcuts')}
       </p>
-      <ul class="mt-3 space-y-1.5 text-sm">
+      <ul class="text-sm">
         {
           singles.map((item) => (
             <li>

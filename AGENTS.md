@@ -369,3 +369,8 @@ checks/build.
    Status is a small colored dot + text, never a pill.
 7. Use existing button classes (btn-primary / btn-outline). Max one
    btn-primary per page.
+8. Filters, category links and tabs all use `.filter-chip`. Selected means
+   navy, never red.
+9. Lists and tables must show their key number at 390 px without sideways
+   scrolling. Right-align numbers and use `tabular-nums` with a thousands
+   separator.

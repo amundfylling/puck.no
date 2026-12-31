@@ -35,8 +35,10 @@ export function parseSportScorpionStages(html) {
         : null;
     if (!type) continue;
 
-    const cells = [...rowHtml.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)];
-    const name = cells[1] ? decodeHtmlText(cells[1][1]) : '';
+    // Parallel stages share one numbered cell (rowspan), so only the first row
+    // of such a group starts with the number; the others start with the name.
+    const cells = [...rowHtml.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map((cell) => decodeHtmlText(cell[1]));
+    const name = (/^\d*$/.test(cells[0] ?? '') ? cells[1] : cells[0]) ?? '';
     if (!name || name.length > 160) continue;
 
     seen.add(id);

@@ -9,11 +9,18 @@ interface Props {
   lang: Lang;
   compact?: boolean;
   child?: boolean;
+  /** 4 when the row sits below a year heading. */
+  headingLevel?: 3 | 4;
+  /** Set when a heading above the row already says it. */
+  hideYear?: boolean;
+  /** The parent event's venue; the row only names its own when it differs. */
+  parentLocation?: string | null;
 }
 
-const { view, lang, compact = false, child = false } = Astro.props;
+const { view, lang, compact = false, child = false, headingLevel = 3, hideYear = false, parentLocation = null } = Astro.props;
 const { entry, status, name, date: end } = view;
 const { date, slug, location, registrationOpen, results, resultsUrl } = entry.data;
+const Heading = headingLevel === 4 ? 'h4' : 'h3';
 const href = `${lang === 'en' ? '/en' : ''}/turneringer/${slug}/`;
 const start = parseNoStartDate(date);
 const shortDate = end?.toLocaleDateString(lang === 'en' ? 'en-GB' : 'nb-NO', { day: 'numeric', month: 'short' });
@@ -35,7 +42,7 @@ const registration = registrationOpen
           <span class="sr-only">{formatNoDate(date, lang)}</span>
           <span aria-hidden="true">
             {range && `${start.getDate()}–`}{shortDate}
-            {!name.includes(String(start.getFullYear())) && ` ${start.getFullYear()}`}
+            {!hideYear && !name.includes(String(start.getFullYear())) && ` ${start.getFullYear()}`}
           </span>
         </>
       ) : date}
@@ -44,10 +51,10 @@ const registration = registrationOpen
   </div>
   <div class="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
     <div class="min-w-0">
-      <h3 class:list={['leading-tight font-bold wrap-anywhere', !child && 'text-lg sm:text-xl']}>
+      <Heading class:list={['leading-tight font-bold wrap-anywhere', !child && 'text-lg sm:text-xl']}>
         <a href={href} class="no-underline after:absolute after:inset-0 hover:underline focus-visible:after:outline-2 focus-visible:after:outline-brand">{name}</a>
-      </h3>
-      {location && <p class="mt-1 text-sm text-slate-600">{location}</p>}
+      </Heading>
+      {location && location !== parentLocation && <p class="mt-1 text-sm text-slate-600">{location}</p>}
     </div>
     {!compact && status === 'upcoming' && (
       <span class="inline-flex shrink-0 items-center gap-2 text-sm font-medium">

@@ -1,6 +1,6 @@
 ---
 import ranking from '../data/ranking.json';
-import type { Lang } from '../lib/i18n';
+import { t, type Lang } from '../lib/i18n';
 
 interface Props {
   lang: Lang;
@@ -70,25 +70,27 @@ const l = lang === 'en'
 ---
 
 <section aria-labelledby="top-norwegian-players" class="mx-auto max-w-6xl px-4 py-10">
-  <div class="flex flex-wrap items-baseline justify-between gap-2">
-    <h2 id="top-norwegian-players" class="text-2xl font-bold text-navy">{l.heading}</h2>
+  <div class="flex flex-wrap items-center justify-between gap-x-3">
+    <h2 id="top-norwegian-players" class="text-xl font-bold text-navy sm:text-2xl">{l.heading}</h2>
     <a
       href="https://stiga.trefik.cz/ithf/ranking/index.aspx"
-      class="inline-flex min-h-11 items-center text-sm font-semibold text-brand no-underline hover:underline"
+      class="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand hover:underline"
     >
-      {l.fullRanking}
+      {l.fullRanking} <span aria-hidden="true">↗</span>
     </a>
   </div>
 
-  <div class="scroll-region mt-4 border-y border-slate-200" role="region" aria-label={l.caption} tabindex="0">
-    <table class="w-full min-w-[40rem] border-collapse text-left">
+  <div class="mt-2 border-y border-slate-200">
+    <table class="w-full border-collapse text-left">
       <caption class="sr-only">{l.caption}</caption>
       <thead class="border-b border-slate-200 text-sm text-slate-600">
         <tr>
-          <th scope="col" class="w-28 px-2 py-3 font-semibold sm:px-3">{l.norwayRank}</th>
+          <th scope="col" class="w-8 py-3 font-semibold sm:w-28 sm:px-3">
+            <span class="sm:hidden" aria-hidden="true">#</span><span class="sr-only sm:not-sr-only">{l.norwayRank}</span>
+          </th>
           <th scope="col" class="px-2 py-3 font-semibold sm:px-3">{l.player}</th>
-          <th scope="col" class="px-2 py-3 text-right font-semibold sm:px-3">{l.worldRank}</th>
-          <th scope="col" class="px-2 py-3 text-right font-semibold sm:px-3">{l.points}</th>
+          <th scope="col" class="hidden px-3 py-3 text-right font-semibold sm:table-cell">{l.worldRank}</th>
+          <th scope="col" class="py-3 pl-2 text-right font-semibold sm:px-3">{l.points}</th>
         </tr>
       </thead>
       <tbody>
@@ -99,7 +101,7 @@ const l = lang === 'en'
 
             return (
               <tr class="border-b border-slate-100 last:border-b-0">
-                <td class="px-2 py-3 font-semibold tabular-nums text-navy sm:px-3">{index + 1}</td>
+                <td class="py-3 font-semibold tabular-nums text-navy sm:px-3">{index + 1}</td>
                 <th scope="row" class="px-2 py-2 sm:px-3">
                   <a href={profileUrl} class="group flex items-center gap-3 no-underline">
                     {
@@ -112,12 +114,12 @@ const l = lang === 'en'
                           loading="lazy"
                           decoding="async"
                           style={topAlignedPortraitIds.has(playerId) ? 'object-position: center top' : undefined}
-                          class="h-14 w-14 shrink-0 rounded-full object-cover ring-1 ring-slate-200"
+                          class="size-11 sm:size-14 shrink-0 rounded-full object-cover ring-1 ring-slate-200"
                         />
                       ) : (
                         <span
                           aria-hidden="true"
-                          class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-bold text-navy ring-1 ring-slate-200"
+                          class="flex size-11 sm:size-14 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-bold text-navy ring-1 ring-slate-200"
                         >
                           {getInitials(name)}
                         </span>
@@ -127,14 +129,16 @@ const l = lang === 'en'
                       <span class="block font-semibold text-navy group-hover:text-brand group-hover:underline">
                         {name}
                       </span>
-                      {club && <span class="mt-0.5 block text-sm font-normal text-slate-500">{club}</span>}
+                      <span class="mt-0.5 block text-sm font-normal text-slate-600">
+                        <span class="sm:hidden">{t(lang, 'wr')} {worldRank.toLocaleString(numberLocale)}{club && ' · '}</span>{club}
+                      </span>
                     </span>
                   </a>
                 </th>
-                <td class="px-2 py-3 text-right tabular-nums text-slate-700 sm:px-3">
+                <td class="hidden px-3 py-3 text-right tabular-nums text-slate-700 sm:table-cell">
                   {worldRank.toLocaleString(numberLocale)}
                 </td>
-                <td class="px-2 py-3 text-right tabular-nums text-slate-700 sm:px-3">
+                <td class="py-3 pl-2 text-right font-semibold tabular-nums text-navy sm:px-3">
                   {points.toLocaleString(numberLocale)}
                 </td>
               </tr>

@@ -74,7 +74,7 @@ const labels = lang === 'en'
       updateNote: 'The standings are refreshed automatically every Wednesday morning.',
       source: 'Source: public ITHF results', qualified: 'Qualified',
       quota: (quota: number) => `${quota} Norwegian places`,
-      points: 'Points', results: 'Counting results', result: 'result', resultsPlural: 'results',
+      points: 'Points', results: 'Counting results', resultsPlural: 'results',
       tournament: 'Tournament', position: 'Position', type: 'Type',
       profile: 'Open ITHF player profile', empty: 'No eligible results yet.',
       rulesTitle: 'How the standings are calculated',
@@ -96,7 +96,7 @@ const labels = lang === 'en'
       updateNote: 'Oversikten oppdateres automatisk hver onsdag morgen.',
       source: 'Kilde: offentlige ITHF-resultater', qualified: 'Kvalifisert',
       quota: (quota: number) => `${quota} norske plasser`,
-      points: 'Poeng', results: 'Tellende resultater', result: 'resultat', resultsPlural: 'resultater',
+      points: 'Poeng', results: 'Tellende resultater', resultsPlural: 'resultater',
       tournament: 'Turnering', position: 'Plass', type: 'Type',
       profile: 'Åpne spillerprofil hos ITHF', empty: 'Ingen tellende resultater ennå.',
       rulesTitle: 'Slik beregnes listen',
@@ -157,7 +157,7 @@ const labels = lang === 'en'
           aria-selected={index === 0 ? 'true' : 'false'}
           tabindex={index === 0 ? '0' : '-1'}
           data-qualification-tab={category.id}
-          class="min-h-11 rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-navy transition-colors hover:border-navy aria-selected:border-navy aria-selected:bg-navy aria-selected:text-white"
+          class="filter-chip"
         >
           {labels.categories[category.id]}
         </button>
@@ -185,55 +185,65 @@ const labels = lang === 'en'
           {category.players.length === 0 ? (
             <p class="py-6 text-slate-600">{labels.empty}</p>
           ) : (
-            <ol class="divide-y divide-slate-200">
-              {category.players.map((player) => (
-                <li class="py-4">
-                  <div class="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 sm:grid-cols-[2rem_minmax(0,1fr)_8rem_7rem]">
-                    <span class="row-span-2 text-lg font-bold tabular-nums text-slate-500 sm:row-span-1">{player.rank}.</span>
+            <ol>
+              {category.players.map((player, index) => (
+                <li class:list={[
+                  'relative border-b py-1.5',
+                  // The line under the last qualified player marks the cut.
+                  player.qualified && category.players[index + 1]?.qualified === false ? 'border-navy' : 'border-slate-200',
+                ]}>
+                  <div class="grid min-h-11 grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-2 pr-16 sm:grid-cols-[2rem_minmax(0,1fr)_8rem_7rem] sm:gap-x-3 sm:pr-36">
+                    <span class="row-start-1 font-bold tabular-nums text-slate-600">{player.rank}.</span>
                     <a
                       href={`https://stiga.trefik.cz/ithf/ranking/player.aspx?id=${player.playerId}`}
                       target="_blank"
                       rel="noopener"
-                      class="inline-flex min-h-11 items-center font-semibold text-navy underline decoration-slate-300 underline-offset-2 hover:text-brand hover:decoration-brand"
+                      class="col-start-2 inline-flex min-h-11 items-center font-semibold text-navy underline decoration-slate-300 underline-offset-2 hover:text-brand hover:decoration-brand"
                     >
                       {player.name}<span class="sr-only"> – {labels.profile}</span>
                     </a>
-                    <span class="col-start-2 text-sm sm:col-start-auto">
-                      {player.qualified && (
-                        <span class="inline-flex items-center gap-2 font-semibold text-emerald-800">
-                          <span class="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true"></span>
-                          {labels.qualified}
-                        </span>
-                      )}
-                    </span>
-                    <span class="col-start-2 font-semibold tabular-nums text-slate-800 sm:col-start-auto sm:text-right">
-                      {points.format(player.points)} {labels.points.toLowerCase()}
+                    {player.qualified && (
+                      <span class="col-start-2 -mt-2 mb-1 inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 sm:col-start-3 sm:row-start-1 sm:my-0">
+                        <span class="size-2 rounded-full bg-emerald-600" aria-hidden="true"></span>
+                        {labels.qualified}
+                      </span>
+                    )}
+                    <span class="col-start-3 row-start-1 text-right font-semibold tabular-nums text-navy sm:col-start-4">
+                      {points.format(player.points)}<span class="sr-only sm:not-sr-only"> {labels.points.toLowerCase()}</span>
                     </span>
                   </div>
 
-                  <details class="ml-11 mt-3">
-                    <summary class="cursor-pointer text-sm font-semibold text-brand hover:text-brand-dark">
-                      {labels.results}: {player.results.length}/8 {player.results.length === 1 ? labels.result : labels.resultsPlural}
+                  <details class="group">
+                    <summary class="absolute top-1.5 right-0 flex list-none items-center gap-1.5 text-sm text-slate-600 hover:text-navy [&::-webkit-details-marker]:hidden">
+                      <span class="sr-only">{player.name}, {labels.results.toLowerCase()}: </span>
+                      <span class="tabular-nums">{player.results.length}/8</span>
+                      <span class="hidden sm:inline">{labels.resultsPlural}</span>
+                      <svg class="size-4 transition-transform group-open:rotate-180" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M2 4l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
                     </summary>
-                    <div class="scroll-region mt-3" role="region" aria-label={`${player.name}: ${labels.results}`} tabindex="0">
-                      <table class="w-full min-w-[36rem] border-collapse text-sm">
+                    <div class="mb-4 mt-1 ml-10 sm:ml-11">
+                      <table class="w-full border-collapse text-sm" aria-label={`${player.name}: ${labels.results}`}>
                         <thead>
                           <tr class="border-b border-slate-300 text-left text-slate-600">
-                            <th scope="col" class="px-2 py-2 font-semibold">{labels.tournament}</th>
-                            <th scope="col" class="px-2 py-2 font-semibold">{labels.eventDate}</th>
+                            <th scope="col" class="py-2 pr-2 font-semibold">{labels.tournament}</th>
+                            <th scope="col" class="hidden px-2 py-2 font-semibold sm:table-cell">{labels.eventDate}</th>
                             <th scope="col" class="px-2 py-2 text-right font-semibold">{labels.position}</th>
                             <th scope="col" class="px-2 py-2 text-right font-semibold">{labels.points}</th>
-                            <th scope="col" class="px-2 py-2 font-semibold">{labels.type}</th>
+                            <th scope="col" class="py-2 pl-2 font-semibold">{labels.type}</th>
                           </tr>
                         </thead>
                         <tbody>
                           {player.results.map((result) => (
                             <tr class="border-b border-slate-200 last:border-0">
-                              <td class="px-2 py-2">{result.name}</td>
-                              <td class="whitespace-nowrap px-2 py-2 tabular-nums">{shortDate(result.date)}</td>
+                              <td class="py-2 pr-2">
+                                {result.name}
+                                <span class="block text-slate-600 tabular-nums sm:hidden">{shortDate(result.date)}</span>
+                              </td>
+                              <td class="hidden whitespace-nowrap px-2 py-2 tabular-nums sm:table-cell">{shortDate(result.date)}</td>
                               <td class="px-2 py-2 text-right tabular-nums">{result.position}.</td>
                               <td class="px-2 py-2 text-right font-medium tabular-nums">{points.format(result.points)}</td>
-                              <td class="px-2 py-2">{result.type}</td>
+                              <td class="py-2 pl-2">{result.type}</td>
                             </tr>
                           ))}
                         </tbody>

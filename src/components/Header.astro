@@ -36,29 +36,28 @@ const isCurrent = (href: string) => currentPath === href;
       </span>
     </a>
 
-    <div class="flex items-center gap-2 sm:gap-4">
+    <div class="flex items-center gap-2 sm:gap-4 lg:order-last">
       <nav aria-label={t(lang, 'languageSwitcher')} class="text-sm font-semibold">
-        <ul class="flex items-center gap-1">
+        <ul class="flex items-center lg:-mr-3">
           <li>
             <a
               href={noUrl ?? '/'}
               hreflang="no"
               aria-current={lang === 'no' ? 'true' : undefined}
               class:list={[
-                'inline-flex min-h-11 min-w-11 items-center justify-center rounded px-2 no-underline sm:px-3',
-                lang === 'no' ? 'bg-navy text-white' : 'text-navy hover:bg-ice',
+                'inline-flex min-h-11 min-w-11 items-center justify-center rounded px-2',
+                lang === 'no' ? 'text-navy underline decoration-2 underline-offset-8' : 'text-slate-600 hover:bg-ice hover:text-navy',
               ]}>NO</a
             >
           </li>
-          <li aria-hidden="true" class="text-slate-300">|</li>
           <li>
             <a
               href={enUrl ?? '/en/'}
               hreflang="en"
               aria-current={lang === 'en' ? 'true' : undefined}
               class:list={[
-                'inline-flex min-h-11 min-w-11 items-center justify-center rounded px-2 no-underline sm:px-3',
-                lang === 'en' ? 'bg-navy text-white' : 'text-navy hover:bg-ice',
+                'inline-flex min-h-11 min-w-11 items-center justify-center rounded px-2',
+                lang === 'en' ? 'text-navy underline decoration-2 underline-offset-8' : 'text-slate-600 hover:bg-ice hover:text-navy',
               ]}>EN</a
             >
           </li>
@@ -83,7 +82,7 @@ const isCurrent = (href: string) => currentPath === href;
       </button>
     </div>
 
-    <nav id="main-nav" aria-label={t(lang, 'menuLabel')} class="hidden max-h-[calc(100dvh-4.5rem)] w-full overflow-y-auto overscroll-contain lg:block lg:max-h-none lg:w-auto lg:overflow-visible" data-nav>
+    <nav id="main-nav" aria-label={t(lang, 'menuLabel')} class="hidden max-h-[calc(100dvh-4.5rem)] w-full overflow-y-auto overscroll-contain lg:ml-auto lg:block lg:max-h-none lg:w-auto lg:overflow-visible" data-nav>
       <ul class="flex flex-col gap-1 pb-2 lg:flex-row lg:flex-wrap lg:items-center lg:gap-0 lg:pb-0">
         {
           items.map((item, index) => (

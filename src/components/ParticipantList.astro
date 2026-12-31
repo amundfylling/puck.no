@@ -19,6 +19,8 @@ interface Props {
 
 const { slug, players, lang, playersPerTeam = null, snapshotDate } = Astro.props;
 const isTeam = playersPerTeam != null;
+const numberFormat = new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'nb-NO');
+const formatNumber = (value: number | null | undefined) => (value == null ? '–' : numberFormat.format(value));
 const snapshotDisplay = snapshotDate
   ? new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'nb-NO', {
       dateStyle: 'medium',
@@ -63,7 +65,7 @@ const participantMeta = (player: Player) => [
   player.club,
   player.country,
   `WR ${player.world_ranking ?? '–'}`,
-  `${labels.points}: ${player.ranking_points ?? '–'}`,
+  `${labels.points}: ${formatNumber(player.ranking_points)}`,
 ].filter(Boolean).join(' · ');
 ---
 
@@ -95,7 +97,7 @@ const participantMeta = (player: Player) => [
               <li class="py-4">
                 <div class="flex items-baseline justify-between gap-4">
                   <h3 class="font-semibold text-navy">{labels.team} {teamIndex + 1}</h3>
-                  <span class="shrink-0 text-xs tabular-nums text-slate-600">{labels.points}: {team.ranking_points ?? '–'}</span>
+                  <span class="shrink-0 text-xs tabular-nums text-slate-600">{labels.points}: {formatNumber(team.ranking_points)}</span>
                 </div>
                 <ul class="mt-2 divide-y divide-slate-100">
                   {legacyRoster(team.name).map((name, playerIndex) => (
@@ -122,14 +124,14 @@ const participantMeta = (player: Player) => [
   <div data-participant-table class:list={['scroll-region mt-4 hidden border-y border-slate-200', players.length > 0 && 'md:block']} role="region" aria-label={labels.participantsCaption} tabindex="0">
     <table class="w-full min-w-[40rem] border-collapse text-sm">
       <caption class="sr-only">{labels.participantsCaption}</caption>
-      <thead>
+      <thead class="border-b border-slate-300 text-slate-600">
         <tr>
-          <th scope="col" class="border-b-2 border-navy bg-ice px-3 py-3 text-left font-semibold text-navy">#</th>
-          <th scope="col" class="border-b-2 border-navy bg-ice px-3 py-3 text-left font-semibold text-navy">{t(lang, 'name')}</th>
-          <th scope="col" class="border-b-2 border-navy bg-ice px-3 py-3 text-left font-semibold text-navy">{labels.club}</th>
-          <th scope="col" class="border-b-2 border-navy bg-ice px-3 py-3 text-left font-semibold text-navy">{t(lang, 'country')}</th>
-          <th scope="col" class="border-b-2 border-navy bg-ice px-3 py-3 text-left font-semibold text-navy">{t(lang, 'wr')}</th>
-          <th scope="col" class="border-b-2 border-navy bg-ice px-3 py-3 text-left font-semibold text-navy">{labels.points}</th>
+          <th scope="col" class="px-3 py-3 text-left font-semibold">#</th>
+          <th scope="col" class="px-3 py-3 text-left font-semibold">{t(lang, 'name')}</th>
+          <th scope="col" class="px-3 py-3 text-left font-semibold">{labels.club}</th>
+          <th scope="col" class="px-3 py-3 text-left font-semibold">{t(lang, 'country')}</th>
+          <th scope="col" class="px-3 py-3 text-right font-semibold">{t(lang, 'wr')}</th>
+          <th scope="col" class="px-3 py-3 text-right font-semibold">{labels.points}</th>
         </tr>
       </thead>
       <tbody data-participant-rows>
@@ -144,7 +146,7 @@ const participantMeta = (player: Player) => [
                     <td class="border-b border-slate-200 px-3 py-3"></td>
                     <td class="border-b border-slate-200 px-3 py-3"></td>
                     <td class="border-b border-slate-200 px-3 py-3"></td>
-                    <td class="border-b border-slate-200 px-3 py-3 tabular-nums">{team.ranking_points ?? '–'}</td>
+                    <td class="border-b border-slate-200 px-3 py-3 text-right tabular-nums">{formatNumber(team.ranking_points)}</td>
                   </tr>,
                   ...names.map((name, playerIndex) => (
                     <tr class="bg-white">
@@ -156,19 +158,19 @@ const participantMeta = (player: Player) => [
                       <td class="border-b border-slate-200 px-3 py-3"></td>
                       <td class="border-b border-slate-200 px-3 py-3"></td>
                       <td class="border-b border-slate-200 px-3 py-3"></td>
-                      <td class="border-b border-slate-200 px-3 py-3 tabular-nums">–</td>
+                      <td class="border-b border-slate-200 px-3 py-3 text-right tabular-nums">–</td>
                     </tr>
                   )),
                 ];
               })
             : players.map((player, index) => (
-                <tr class="odd:bg-white even:bg-ice/50 hover:bg-ice">
+                <tr class="hover:bg-ice">
                   <td class="border-b border-slate-200 px-3 py-3 tabular-nums">{index + 1}</td>
                   <td class="border-b border-slate-200 px-3 py-3 font-medium text-navy">{player.name}</td>
                   <td class="border-b border-slate-200 px-3 py-3">{player.club ?? ''}</td>
                   <td class="border-b border-slate-200 px-3 py-3">{player.country}</td>
-                  <td class="border-b border-slate-200 px-3 py-3 tabular-nums">{player.world_ranking ?? '–'}</td>
-                  <td class="border-b border-slate-200 px-3 py-3 tabular-nums">{player.ranking_points ?? '–'}</td>
+                  <td class="border-b border-slate-200 px-3 py-3 text-right tabular-nums">{player.world_ranking ?? '–'}</td>
+                  <td class="border-b border-slate-200 px-3 py-3 text-right tabular-nums">{formatNumber(player.ranking_points)}</td>
                 </tr>
               ))
         }
@@ -185,10 +187,10 @@ const participantMeta = (player: Player) => [
     <div data-placement-table class="mt-4 border-y border-slate-200">
       <table class="w-full border-collapse text-sm">
         <caption class="sr-only">{labels.placementCaption}</caption>
-        <thead>
+        <thead class="border-b border-slate-300 text-slate-600">
           <tr>
-            <th scope="col" class="border-b-2 border-navy bg-ice px-3 py-3 text-left font-semibold text-navy">{labels.placement}</th>
-            <th scope="col" class="border-b-2 border-navy bg-ice px-3 py-3 text-left font-semibold text-navy">{labels.award}</th>
+            <th scope="col" class="px-3 py-3 text-left font-semibold">{labels.placement}</th>
+            <th scope="col" class="px-3 py-3 text-right font-semibold">{labels.award}</th>
           </tr>
         </thead>
         <tbody data-placement-rows></tbody>
@@ -243,6 +245,8 @@ const participantMeta = (player: Player) => [
     const lang = section.dataset.lang === 'en' ? 'en' : 'no';
     const labels = JSON.parse(section.dataset.labels ?? '{}') as Record<string, string>;
     let hasLiveData = false;
+    const numberFormat = new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'nb-NO');
+    const formatNumber = (value: number | null) => (value == null ? '–' : numberFormat.format(value));
     const levelLabels: Record<NonNullable<ResponseBody['rankingLevel']>, string> = lang === 'en'
       ? {
           '1-world': 'Level 1 · World Championship',
@@ -298,7 +302,7 @@ const participantMeta = (player: Player) => [
             player.club,
             player.country,
             `WR ${player.world_ranking ?? '–'}`,
-            `${labels.points ?? 'Poeng'}: ${player.ranking_points ?? '–'}`,
+            `${labels.points ?? 'Poeng'}: ${formatNumber(player.ranking_points)}`,
           ]),
         );
         li.append(number, details);
@@ -319,7 +323,7 @@ const participantMeta = (player: Player) => [
         heading.textContent = `${labels.team ?? 'Lag'} ${teamIndex + 1}`;
         const points = document.createElement('span');
         points.className = 'shrink-0 text-xs tabular-nums text-slate-600';
-        points.textContent = `${labels.points ?? 'Poeng'}: ${team.ranking_points ?? 0}`;
+        points.textContent = `${labels.points ?? 'Poeng'}: ${formatNumber(team.ranking_points ?? 0)}`;
         header.append(heading, points);
 
         const roster = document.createElement('ul');
@@ -342,7 +346,7 @@ const participantMeta = (player: Player) => [
               player.club,
               player.country,
               `WR ${player.worldRanking ?? '–'}`,
-              `${labels.points ?? 'Poeng'}: ${player.rankingPoints}`,
+              `${labels.points ?? 'Poeng'}: ${formatNumber(player.rankingPoints)}`,
             ]),
           );
           roster.appendChild(playerItem);
@@ -357,14 +361,14 @@ const participantMeta = (player: Player) => [
       const frag = document.createDocumentFragment();
       participants.forEach((player, index) => {
         const tr = document.createElement('tr');
-        tr.className = 'odd:bg-white even:bg-ice/50 hover:bg-ice';
+        tr.className = 'hover:bg-ice';
         tr.append(
           cell(String(index + 1), 'tabular-nums'),
           cell(player.name),
           cell(player.club ?? ''),
           cell(player.country ?? ''),
-          cell(player.world_ranking == null ? '–' : String(player.world_ranking), 'tabular-nums'),
-          cell(player.ranking_points == null ? '–' : String(player.ranking_points), 'tabular-nums'),
+          cell(formatNumber(player.world_ranking), 'text-right tabular-nums'),
+          cell(formatNumber(player.ranking_points), 'text-right tabular-nums'),
         );
         frag.appendChild(tr);
       });
@@ -382,7 +386,7 @@ const participantMeta = (player: Player) => [
           cell(),
           cell(),
           cell(),
-          cell(String(team.ranking_points ?? 0), 'tabular-nums'),
+          cell(formatNumber(team.ranking_points ?? 0), 'text-right tabular-nums'),
         );
         frag.appendChild(summary);
         (team.roster ?? []).forEach((player, playerIndex) => {
@@ -400,8 +404,8 @@ const participantMeta = (player: Player) => [
             name,
             cell(player.club ?? ''),
             cell(player.country ?? ''),
-            cell(player.worldRanking == null ? '–' : String(player.worldRanking), 'tabular-nums'),
-            cell(String(player.rankingPoints), 'tabular-nums'),
+            cell(formatNumber(player.worldRanking), 'text-right tabular-nums'),
+            cell(formatNumber(player.rankingPoints), 'text-right tabular-nums'),
           );
           frag.appendChild(tr);
         });
@@ -418,10 +422,10 @@ const participantMeta = (player: Player) => [
       rankingLevel.textContent = levelLabels[data.rankingLevel];
       placementRows.replaceChildren(...data.placementPoints.map((row) => {
         const tr = document.createElement('tr');
-        tr.className = 'odd:bg-white even:bg-ice/50';
+        tr.className = 'hover:bg-ice';
         tr.append(
           cell(String(row.placement), 'tabular-nums'),
-          cell(String(row.points), 'tabular-nums font-semibold'),
+          cell(formatNumber(row.points), 'text-right tabular-nums font-semibold'),
         );
         return tr;
       }));

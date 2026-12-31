@@ -46,7 +46,6 @@ const copy = lang === 'en'
       results: 'combinations shown',
       oneResult: 'combination shown',
       noIllustration: 'Illustration not added yet',
-      view: 'Open combination',
       emptyTitle: 'No combinations match',
       emptyText: 'Try another search or clear one of the filters.',
       clear: 'Clear filters',
@@ -62,7 +61,6 @@ const copy = lang === 'en'
       results: 'kombinasjoner vises',
       oneResult: 'kombinasjon vises',
       noIllustration: 'Illustrasjon ikke lagt til ennå',
-      view: 'Åpne kombinasjon',
       emptyTitle: 'Ingen kombinasjoner passer',
       emptyText: 'Prøv et annet søk eller fjern et av filtrene.',
       clear: 'Nullstill filtre',
@@ -96,9 +94,9 @@ const copy = lang === 'en'
         <fieldset>
           <legend class="text-sm font-semibold text-navy">{copy.player}</legend>
           <div class="mt-2 flex flex-wrap gap-2" data-filter-group>
-            <button type="button" class="trick-filter" data-player="all" aria-pressed="true">{copy.all}</button>
+            <button type="button" class="filter-chip" data-player="all" aria-pressed="true">{copy.all}</button>
             {presentPlayers.map((player) => (
-              <button type="button" class="trick-filter" data-player={player} aria-pressed="false">
+              <button type="button" class="filter-chip" data-player={player} aria-pressed="false">
                 {playerLabels[player][lang]}
                 <span class="ml-1 text-xs tabular-nums" aria-hidden="true">
                   {tricks.filter((entry) => entry.data.players.includes(player)).length}
@@ -112,9 +110,9 @@ const copy = lang === 'en'
       <fieldset class="mt-3">
         <legend class="text-sm font-semibold text-navy">{copy.difficulty}</legend>
         <div class="mt-2 flex flex-wrap gap-2" data-filter-group>
-          <button type="button" class="trick-filter" data-difficulty="all" aria-pressed="true">{copy.all}</button>
+          <button type="button" class="filter-chip" data-difficulty="all" aria-pressed="true">{copy.all}</button>
           {difficultyGroups.map((group) => (
-            <button type="button" class="trick-filter" data-difficulty={group} aria-pressed="false">
+            <button type="button" class="filter-chip" data-difficulty={group} aria-pressed="false">
               {difficultyLabels[group][lang]}
             </button>
           ))}
@@ -162,11 +160,8 @@ const copy = lang === 'en'
                   <span aria-hidden="true">·</span>
                   <span class="font-semibold text-navy">{lang === 'en' ? 'Level' : 'Grad'} {data.difficulty}</span>
                 </div>
-                <h3 class="mt-2 text-xl font-bold text-navy group-hover:underline">{data.name}</h3>
+                <h3 class="mt-2 text-xl font-bold text-navy group-hover:underline">{data.name} <span class="text-brand" aria-hidden="true">→</span></h3>
                 <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">{description}</p>
-                <p class="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand">
-                  {copy.view}<span aria-hidden="true">→</span>
-                </p>
               </div>
               <div class="flex items-start justify-end">
                 {illustration ? (

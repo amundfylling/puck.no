@@ -22,7 +22,7 @@ const { title, file, durationHint, lang } = Astro.props;
     aria-label={`${t(lang, 'play')}: ${title}`}
     data-play-label={`${t(lang, 'play')}: ${title}`}
     data-pause-label={`${t(lang, 'pause')}: ${title}`}
-    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white hover:bg-brand-dark"
+    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-navy text-navy transition-colors not-data-playing:hover:bg-ice data-playing:border-brand data-playing:bg-brand data-playing:text-white"
   >
     <svg data-icon-play width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
       <path d="M4 2.5v11l9-5.5z"></path>
@@ -41,7 +41,7 @@ const { title, file, durationHint, lang } = Astro.props;
       value="0"
       step="1"
       aria-label={title}
-      class="mt-1 w-full accent-brand"
+      class="mt-1 w-full accent-navy"
     />
   </div>
   <p class="shrink-0 text-xs tabular-nums text-slate-600">
@@ -71,6 +71,7 @@ const { title, file, durationHint, lang } = Astro.props;
     let pendingSeek: number | null = null;
 
     function setPlaying(playing: boolean) {
+      btn.toggleAttribute('data-playing', playing);
       iconPlay.classList.toggle('hidden', playing);
       iconPause.classList.toggle('hidden', !playing);
       btn.setAttribute(

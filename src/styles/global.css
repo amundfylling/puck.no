@@ -149,10 +149,11 @@ summary {
   @apply dark:border-slate-500 dark:text-slate-200 dark:hover:bg-slate-200 dark:hover:text-slate-900;
 }
 
-.trick-filter {
-  @apply inline-flex min-h-11 items-center justify-center rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-navy hover:text-navy;
+/* One look for every filter and tab: outlined chip, navy when selected. */
+.filter-chip {
+  @apply inline-flex min-h-11 items-center justify-center rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 no-underline transition-colors hover:border-navy hover:text-navy;
 }
-.trick-filter[aria-pressed='true'] {
+.filter-chip:is([aria-pressed='true'], [aria-selected='true'], [aria-current='page']) {
   @apply border-navy bg-navy text-white hover:text-white;
 }
 
@@ -268,6 +269,10 @@ summary {
 .rich-text .league-grid {
   @apply my-8 border-t border-slate-200;
 }
+/* A hub that opens the page sits right under the title. */
+.rich-text:first-child > .hub-grid:first-child {
+  margin-top: 0;
+}
 .rich-text .hub-card {
   @apply grid gap-4 border-b border-slate-200 py-6 sm:gap-8;
 }
@@ -358,7 +363,7 @@ summary {
   @apply my-0 grid min-h-11 grid-cols-[4.5rem_minmax(0,1fr)] items-baseline gap-4 border-b border-slate-200 py-3;
 }
 .tournament-body h2:is(#tidsskjema, #schedule) ~ p > strong:first-child {
-  @apply shrink-0 font-mono text-sm font-bold tabular-nums text-navy;
+  @apply shrink-0 font-semibold tabular-nums text-navy;
 }
 .tournament-body h2:is(#tidsskjema, #schedule) ~ p > strong:first-child {
   display: inline-block;

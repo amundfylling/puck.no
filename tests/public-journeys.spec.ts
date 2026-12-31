@@ -75,6 +75,22 @@ for (const prefix of ['', '/en']) {
       await expect(page.locator('[data-results-hub]')).toBeInViewport();
     });
 
+    test('rankings show points on a phone without sideways scrolling', async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(`${prefix}/`);
+      const points = page.locator('[aria-labelledby="top-norwegian-players"] tbody td:last-child');
+      await expect(points).toHaveCount(10);
+      for (const right of await points.evaluateAll(cells => cells.map(el => el.getBoundingClientRect().right))) {
+        expect(right).toBeLessThanOrEqual(390);
+      }
+      await page.goto(`${prefix}/kvalifisering-mesterskap/`);
+      const row = page.locator('[data-qualification-panel]:visible li').first();
+      await row.locator('summary').click();
+      const result = row.locator('tbody tr').first();
+      await expect(result).toBeVisible();
+      expect(await result.evaluate(el => el.getBoundingClientRect().right)).toBeLessThanOrEqual(390);
+    });
+
     test('menu disclosures fit the viewport and resources match the landing page', async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 667 });
       await page.goto(`${prefix}/ressurser/`);
